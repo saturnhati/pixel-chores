@@ -1,5 +1,5 @@
 /* Pixel Chores — service worker (cache offline) */
-const CACHE = 'pixel-chores-v1';
+const CACHE = 'pixel-chores-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,12 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/tabs/home.svg',
+  './icons/tabs/day.svg',
+  './icons/tabs/calendar.svg',
+  './icons/tabs/extra.svg',
+  './icons/settings.svg'
 ];
 
 self.addEventListener('install', (e) => {
