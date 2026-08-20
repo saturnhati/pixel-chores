@@ -1,0 +1,17 @@
+{
+  "name": "Pixel Chores",
+  "short_name": "Chores",
+  "description": "Lista chores in stile pixel art Game Boy. I tuoi dati restano sul tuo dispositivo.",
+  "lang": "it",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#dcddd7",
+  "theme_color": "#2b2b2b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
