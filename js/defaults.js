@@ -127,6 +127,48 @@ window.PIXEL = {
       "KWWWWWWWK",
       "KWWWWWWWK",
       "KKKKKKKKK"
+    ],
+    house: [
+      ".....KK.....",
+      "....KKKK....",
+      "...KKKKKK...",
+      "..KKKKKKKK..",
+      ".KKKKKKKKKK.",
+      ".KWWWWWWWWK.",
+      ".KWWKKKKWWK.",
+      ".KWWKKKKWWK.",
+      ".KKKKKKKKKK."
+    ],
+    sun: [
+      ".....Y.....",
+      "..Y..Y..Y..",
+      "....YYY....",
+      ".Y.YYYYY.Y.",
+      "..YYYYYYY..",
+      ".YYYYYYYYY.",
+      ".YYYYYYYYY.",
+      "..YYYYYYY..",
+      ".Y.YYYYY.Y.",
+      "....YYY....",
+      "..Y..Y..Y..",
+      ".....Y....."
+    ],
+    menu: [
+      "KKKKK",
+      ".....",
+      "KKKKK",
+      ".....",
+      "KKKKK"
+    ],
+    trophy: [
+      "..YYYYY..",
+      "..YYYYY..",
+      "..YYYYY..",
+      "...KKK...",
+      "...KKK...",
+      "...KKK...",
+      ".KKKKKKK.",
+      "KKKKKKKKK"
     ]
   },
 
@@ -140,31 +182,29 @@ window.PIXEL = {
 
   DEFAULT_CHORES: [
     // OGNI GIORNO
-    { id: 'd-umido',      section: 'daily', kind: 'daily', boxes: 1, name: 'Umido ai gatti' },
-    { id: 'd-piatti',     section: 'daily', kind: 'daily', boxes: 1, name: 'Piatti & ciotole' },
-    { id: 'd-lettiera',   section: 'daily', kind: 'daily', boxes: 2, name: 'Pulire la lettiera' },
-    { id: 'd-aspirap',    section: 'daily', kind: 'daily', boxes: 1, name: 'Aspirapolvere' },
+    { id: 'd-letto',      section: 'daily', kind: 'daily', boxes: 1, name: 'Rifare il letto' },
+    { id: 'd-piatti',     section: 'daily', kind: 'daily', boxes: 1, name: 'Lavare i piatti' },
+    { id: 'd-riordino',   section: 'daily', kind: 'daily', boxes: 1, name: 'Riordinare il salotto' },
+    { id: 'd-aspirap',    section: 'daily', kind: 'daily', boxes: 1, name: 'Passare l\'aspirapolvere' },
     { id: 'd-cucinare',   section: 'daily', kind: 'daily', boxes: 1, name: 'Cucinare' },
     { id: 'd-denti',      section: 'daily', kind: 'daily', boxes: 2, name: 'Lavare i denti' },
 
     // OGNI SETTIMANA
-    { id: 'w-lavatrice',  section: 'weekly', kind: 'tally', max: 6, name: 'Fare la lavatrice' },
-    { id: 'w-stendere',   section: 'weekly', kind: 'tally', max: 6, name: 'Stendere i panni' },
-    { id: 'w-piegare',    section: 'weekly', kind: 'tally', max: 6, name: 'Piegare & riporre i panni' },
-    { id: 'w-spesa',      section: 'weekly', kind: 'tally', max: 6, name: 'Fare la spesa' },
+    { id: 'w-lavatrice',  section: 'weekly', kind: 'tally', max: 3, name: 'Fare la lavatrice' },
+    { id: 'w-stendere',   section: 'weekly', kind: 'tally', max: 3, name: 'Stendere i panni' },
+    { id: 'w-piegare',    section: 'weekly', kind: 'tally', max: 3, name: 'Piegare & riporre i panni' },
+    { id: 'w-bagno',      section: 'weekly', kind: 'tally', max: 3, name: 'Pulire il bagno' },
+    { id: 'w-spesa',      section: 'weekly', kind: 'tally', max: 3, name: 'Fare la spesa' },
 
     // UNA VOLTA AL MESE
-    { id: 'm-lettiera',   section: 'monthly', kind: 'tally', max: 1, name: 'Lavare la lettiera (completa)' },
-    { id: 'm-fontanella', section: 'monthly', kind: 'tally', max: 2, name: 'Lavare fontanella gatti' },
-    { id: 'm-med1',       section: 'monthly', kind: 'tally', max: 1, name: 'Medikinet: chiedere ricette' },
-    { id: 'm-med2',       section: 'monthly', kind: 'tally', max: 1, name: 'Medikinet: ritirare ricette' },
-    { id: 'm-med3',       section: 'monthly', kind: 'tally', max: 1, name: 'Medikinet: farmacia' },
+    { id: 'm-frigo',      section: 'monthly', kind: 'tally', max: 1, name: 'Pulire il frigo' },
+    { id: 'm-finestre',   section: 'monthly', kind: 'tally', max: 1, name: 'Lavare le finestre' },
+    { id: 'm-lenzuola',   section: 'monthly', kind: 'tally', max: 1, name: 'Cambiare le lenzuola' },
 
     // QUANDO SERVE
     { id: 'q-piante',     section: 'whenever', kind: 'tally', max: 3, name: 'Bagnare le piante' },
-    { id: 'q-font',       section: 'whenever', kind: 'tally', max: 3, name: 'Riempire fontanella gatti' },
-    { id: 'q-crocc',      section: 'whenever', kind: 'tally', max: 1, name: 'Controllo crocchette' },
-    { id: 'q-lattine',    section: 'whenever', kind: 'tally', max: 1, name: 'Controllo lattine umido' },
+    { id: 'q-spazzolino', section: 'whenever', kind: 'tally', max: 1, name: 'Cambiare lo spazzolino' },
+    { id: 'q-riciclo',    section: 'whenever', kind: 'tally', max: 3, name: 'Svuotare il riciclo' },
 
     // SPAZZATURA
     { id: 'b-indif-c',    section: 'bins', kind: 'tally', max: 4, name: 'Indifferenziato · cambio' },
