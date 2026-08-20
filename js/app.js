@@ -4,6 +4,7 @@
 
   const P = window.PIXEL;
   const STORE_KEY = 'pixel-chores:v1';
+  const THEME_KEY = 'pixel-chores:theme';
 
   /* ---------- storage ---------- */
   function load() {
@@ -19,14 +20,30 @@
   function seed() {
     state = {
       chores: P.DEFAULT_CHORES.map(c => Object.assign({}, c)),
-      daily: {},   // 'YYYY-MM-DD' -> { choreId: [0,1,...] }
-      tally: {}    // 'YYYY-MM' | 'YYYY-Www' -> { choreId: count }
+      daily: {},
+      tally: {},
+      bestStreak: 0
     };
     save();
   }
 
   let state = load();
   if (!state || !Array.isArray(state.chores)) seed();
+  if (typeof state.bestStreak !== 'number') { state.bestStreak = 0; save(); }
+
+  /* ---------- theme ---------- */
+  function getTheme() { return localStorage.getItem(THEME_KEY) || 'light'; }
+  function renderThemeIcon() {
+    const el = document.getElementById('theme-icon');
+    if (!el) return;
+    renderPixel(el, getTheme() === 'dark' ? P.ICONS.sun : P.ICONS.moon, 3);
+  }
+  function applyTheme(t) {
+    document.body.classList.toggle('dark', t === 'dark');
+    localStorage.setItem(THEME_KEY, t);
+    renderThemeIcon();
+    applyBackground();
+  }
 
   /* ---------- date helpers ---------- */
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -67,7 +84,6 @@
     if (!state.tally[k]) state.tally[k] = {};
     state.tally[k][chore.id] = Math.max(0, Math.min(chore.max || 1, n));
   }
-
   function isDailyChoreDone(chore) {
     return dailyArr(chore).every(v => v === 1);
   }
@@ -77,6 +93,45 @@
     const day = state.daily[k];
     if (!day) return false;
     return dailies.every(c => (day[c.id] || []).every(v => v === 1));
+  }
+
+  /* ---------- undo ---------- */
+  let undoFn = null;
+  let undoTimer = null;
+  function pushUndo(fn) {
+    undoFn = fn;
+    const t = document.getElementById('undo-toast');
+    if (!t) return;
+    t.classList.add('visible');
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { t.classList.remove('visible'); undoFn = null; }, 4000);
+  }
+  function runUndo() {
+    if (undoFn) { undoFn(); undoFn = null; }
+    const t = document.getElementById('undo-toast');
+    if (t) t.classList.remove('visible');
+    if (undoTimer) clearTimeout(undoTimer);
+  }
+
+  /* ---------- confetti ---------- */
+  function confettiBurst() {
+    const layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    const colors = ['#8bac0f', '#d73a6e', '#2ea8b8', '#f5871f', '#ffd23f', '#6b8cae'];
+    for (let i = 0; i < 50; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      const s = 6 + Math.random() * 8;
+      p.style.width = s + 'px';
+      p.style.height = s + 'px';
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDuration = (1.2 + Math.random() * 1.2) + 's';
+      p.style.animationDelay = (Math.random() * 0.4) + 's';
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 2800);
   }
 
   /* ---------- pixel render ---------- */
@@ -95,12 +150,13 @@
     }
   }
 
-  /* ---------- cat / streak / speech ---------- */
+  /* ---------- motivation ---------- */
   const SPEECH = {
     happy: 'tutto fatto, gg!',
     neutral: 'quasi lì...',
     sleepy: 'dai, si comincia!'
   };
+  let prevAllDone = null;
   function computeStreak() {
     let s = 0;
     const d = new Date();
@@ -108,126 +164,313 @@
     while (isDayDone(dateKey(d))) { s++; d.setDate(d.getDate() - 1); }
     return s;
   }
-  function refreshMotivation() {
+  function renderMotivation() {
     const dailies = state.chores.filter(c => c.section === 'daily' && c.kind === 'daily');
     const doneCount = dailies.filter(isDailyChoreDone).length;
     let mood = 'sleepy';
     if (doneCount === dailies.length && dailies.length > 0) mood = 'happy';
     else if (doneCount > 0) mood = 'neutral';
 
-    renderPixel(document.getElementById('cat'), P.CATS[mood], 6);
+    const cur = computeStreak();
+    if (cur > state.bestStreak) { state.bestStreak = cur; save(); }
+
+    renderPixel(document.getElementById('cat'), P.CATS[mood], 8);
     document.getElementById('speech').textContent = SPEECH[mood];
-    document.getElementById('streak-num').textContent = computeStreak();
+    document.getElementById('streak-num').textContent = cur;
+    document.getElementById('record-num').textContent = 'RECORD ' + state.bestStreak;
     renderPixel(document.getElementById('streak-star'), P.ICONS.star, 3);
+
+    const allDone = doneCount === dailies.length && dailies.length > 0;
+    if (allDone && prevAllDone === false) confettiBurst();
+    prevAllDone = allDone;
   }
 
-  /* ---------- rendering sezioni ---------- */
-  const collapsed = {};
-  function render() {
-    const main = document.getElementById('sections');
-    main.innerHTML = '';
+  /* ---------- chore row ---------- */
+  function buildChoreRow(chore) {
+    const row = document.createElement('div');
+    row.className = 'chore';
 
-    P.SECTIONS.forEach(sec => {
-      const chores = state.chores.filter(c => c.section === sec.id);
-      if (!chores.length) return;
+    const wrap = document.createElement('span');
+    wrap.className = 'name-wrap';
+    const nm = document.createElement('span');
+    nm.className = 'name';
+    nm.textContent = chore.name;
+    wrap.appendChild(nm);
+    if (chore.note) {
+      const note = document.createElement('span');
+      note.className = 'note';
+      note.textContent = chore.note;
+      wrap.appendChild(note);
+    }
+    row.appendChild(wrap);
 
-      const secEl = document.createElement('div');
-      secEl.className = 'section';
-
-      const head = document.createElement('div');
-      head.className = 'sec-head ' + sec.cls;
-
-      const icon = document.createElement('span');
-      icon.className = 'pixel';
-      head.appendChild(icon);
-      renderPixel(icon, P.ICONS[sec.icon], 3);
-
-      const t = document.createElement('span');
-      t.className = 't';
-      t.textContent = sec.title;
-      head.appendChild(t);
-
-      const pct = document.createElement('span');
-      pct.className = 'pct';
-      head.appendChild(pct);
-
-      const body = document.createElement('div');
-      body.className = 'sec-body' + (collapsed[sec.id] ? ' collapsed' : '');
-
-      let done = 0, total = 0;
-      chores.forEach(chore => {
-        const row = document.createElement('div');
-        row.className = 'chore';
-
-        const nm = document.createElement('span');
-        nm.className = 'name';
-        nm.textContent = chore.name;
-        row.appendChild(nm);
-
-        if (chore.kind === 'daily') {
-          const arr = dailyArr(chore);
-          const boxesWrap = document.createElement('span');
-          boxesWrap.className = 'boxes';
-          arr.forEach((v, i) => {
-            const b = document.createElement('span');
-            b.className = 'box sm' + (v ? ' filled' : '');
-            b.addEventListener('click', () => {
-              arr[i] = v ? 0 : 1;
-              save();
-              refreshMotivation();
-              render();
-            });
-            boxesWrap.appendChild(b);
-          });
-          row.appendChild(boxesWrap);
-
-          total += 1;
-          if (isDailyChoreDone(chore)) { done += 1; row.classList.add('done'); }
-        } else {
-          const max = chore.max || 1;
-          const count = tallyCount(chore);
-          const boxesWrap = document.createElement('span');
-          boxesWrap.className = 'boxes';
-          for (let i = 0; i < max; i++) {
-            const b = document.createElement('span');
-            b.className = 'box sm' + (i < count ? ' filled' : '');
-            b.addEventListener('click', () => {
-              setTally(chore, i < count ? i : i + 1);
-              save();
-              render();
-            });
-            boxesWrap.appendChild(b);
-          }
-          const clear = document.createElement('button');
-          clear.className = 'tally-clear';
-          clear.textContent = '✕';
-          clear.title = 'Azzera';
-          clear.addEventListener('click', () => { setTally(chore, 0); save(); render(); });
-          boxesWrap.appendChild(clear);
-          row.appendChild(boxesWrap);
-
-          total += max;
-          done += count;
-          if (count >= max && max > 0) row.classList.add('done');
-        }
-
-        body.appendChild(row);
+    if (chore.kind === 'daily') {
+      const arr = dailyArr(chore);
+      const boxes = document.createElement('span');
+      boxes.className = 'boxes';
+      arr.forEach((v, i) => {
+        const b = document.createElement('span');
+        b.className = 'box sm' + (v ? ' filled' : '');
+        b.addEventListener('click', () => {
+          const prev = arr.slice();
+          arr[i] = v ? 0 : 1;
+          save(); renderAll();
+          pushUndo(() => { state.daily[todayKey()][chore.id] = prev; save(); renderAll(); });
+        });
+        boxes.appendChild(b);
       });
-
-      pct.textContent = (total > 0 ? Math.round(done / total * 100) : 0) + '%';
-
-      head.addEventListener('click', () => {
-        collapsed[sec.id] = !collapsed[sec.id];
-        render();
+      row.appendChild(boxes);
+      if (isDailyChoreDone(chore)) row.classList.add('done');
+    } else {
+      const max = chore.max || 1;
+      const count = tallyCount(chore);
+      const boxes = document.createElement('span');
+      boxes.className = 'boxes';
+      for (let i = 0; i < max; i++) {
+        const b = document.createElement('span');
+        b.className = 'box sm' + (i < count ? ' filled' : '');
+        b.addEventListener('click', () => {
+          const k = periodKey(chore.section);
+          const prev = tallyCount(chore);
+          setTally(chore, i < count ? i : i + 1);
+          save(); renderAll();
+          pushUndo(() => { if (!state.tally[k]) state.tally[k] = {}; state.tally[k][chore.id] = prev; save(); renderAll(); });
+        });
+        boxes.appendChild(b);
+      }
+      const clear = document.createElement('button');
+      clear.className = 'tally-clear';
+      clear.textContent = '✕';
+      clear.title = 'Azzera';
+      clear.addEventListener('click', () => {
+        const k = periodKey(chore.section);
+        const prev = tallyCount(chore);
+        setTally(chore, 0); save(); renderAll();
+        pushUndo(() => { if (!state.tally[k]) state.tally[k] = {}; state.tally[k][chore.id] = prev; save(); renderAll(); });
       });
+      boxes.appendChild(clear);
+      row.appendChild(boxes);
+      if (count >= max && max > 0) row.classList.add('done');
+    }
 
-      secEl.appendChild(head);
-      secEl.appendChild(body);
-      main.appendChild(secEl);
+    return row;
+  }
+
+  /* ---------- sezioni ---------- */
+  function buildSection(sec) {
+    const chores = state.chores.filter(c => c.section === sec.id);
+    if (!chores.length) return null;
+
+    const el = document.createElement('div');
+    el.className = 'section';
+
+    const head = document.createElement('div');
+    head.className = 'sec-head ' + sec.cls;
+    const icon = document.createElement('span');
+    icon.className = 'pixel';
+    renderPixel(icon, P.ICONS[sec.icon], 3);
+    const t = document.createElement('span');
+    t.className = 't';
+    t.textContent = sec.title;
+    const pct = document.createElement('span');
+    pct.className = 'pct';
+    head.appendChild(icon); head.appendChild(t); head.appendChild(pct);
+
+    const body = document.createElement('div');
+    body.className = 'sec-body';
+    let done = 0, total = 0;
+    chores.forEach(c => {
+      body.appendChild(buildChoreRow(c));
+      if (c.kind === 'daily') {
+        total += 1;
+        if (isDailyChoreDone(c)) done += 1;
+      } else {
+        const m = c.max || 1;
+        total += m;
+        done += tallyCount(c);
+      }
+    });
+    pct.textContent = (total > 0 ? Math.round(done / total * 100) : 0) + '%';
+
+    el.appendChild(head);
+    el.appendChild(body);
+    return el;
+  }
+
+  /* ---------- views ---------- */
+  function renderView(viewId, sectionIds) {
+    const container = document.getElementById('view-' + viewId);
+    container.innerHTML = '';
+    sectionIds.forEach(sid => {
+      const el = buildSection(SECTION_BY_ID[sid]);
+      if (el) container.appendChild(el);
     });
   }
 
-  /* ---------- date label ---------- */
+  function nextTasks() {
+    return state.chores.filter(c => c.section === 'daily' && !isDailyChoreDone(c));
+  }
+
+  function renderHome() {
+    const c = document.getElementById('view-home');
+    c.innerHTML = '';
+
+    const hero = document.createElement('div');
+    hero.className = 'hero';
+    const cat = document.createElement('div');
+    cat.className = 'pixel'; cat.id = 'cat';
+    const speech = document.createElement('div');
+    speech.className = 'speech'; speech.id = 'speech';
+    const streak = document.createElement('div');
+    streak.className = 'streak';
+    const star = document.createElement('span');
+    star.className = 'pixel'; star.id = 'streak-star';
+    const num = document.createElement('span');
+    num.className = 'streak-num'; num.id = 'streak-num';
+    const lab = document.createElement('span');
+    lab.textContent = 'giorni di fila';
+    streak.appendChild(star); streak.appendChild(num); streak.appendChild(lab);
+    const record = document.createElement('div');
+    record.className = 'record';
+    const trophy = document.createElement('span');
+    trophy.className = 'pixel';
+    renderPixel(trophy, P.ICONS.trophy, 3);
+    const recNum = document.createElement('span');
+    recNum.id = 'record-num';
+    record.appendChild(trophy); record.appendChild(recNum);
+    hero.appendChild(cat); hero.appendChild(speech); hero.appendChild(streak); hero.appendChild(record);
+    c.appendChild(hero);
+
+    const title = document.createElement('div');
+    title.className = 'mini-title';
+    title.textContent = 'DA FARE OGGI';
+    c.appendChild(title);
+
+    const list = document.createElement('div');
+    list.id = 'next-list';
+    const next = nextTasks();
+    if (!next.length) {
+      const e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = 'Niente da fare! gg';
+      list.appendChild(e);
+    } else {
+      next.forEach(ch => list.appendChild(buildChoreRow(ch)));
+    }
+    c.appendChild(list);
+
+    const btn = document.createElement('button');
+    btn.className = 'ghost';
+    btn.textContent = '↺ Azzera oggi';
+    btn.addEventListener('click', () => {
+      if (confirm('Azzera le spunte di oggi?')) {
+        delete state.daily[todayKey()];
+        save(); renderAll();
+      }
+    });
+    c.appendChild(btn);
+
+    const fabWrap = document.createElement('div');
+    fabWrap.className = 'fab-wrap';
+
+    const form = document.createElement('form');
+    form.className = 'quick-add';
+    const qi = document.createElement('input');
+    qi.type = 'text'; qi.placeholder = 'nuovo task di oggi…';
+    const ok = document.createElement('button');
+    ok.type = 'submit'; ok.textContent = '+';
+    form.appendChild(qi); form.appendChild(ok);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = qi.value.trim();
+      if (!name) return;
+      state.chores.push({ id: 'c-' + Date.now(), section: 'daily', kind: 'daily', boxes: 1, name });
+      save(); renderAll();
+    });
+
+    fabWrap.appendChild(form);
+    c.appendChild(fabWrap);
+  }
+
+  function renderAll() {
+    renderHome();
+    renderMotivation();
+    renderView('today', ['daily']);
+    renderView('week', ['weekly', 'monthly']);
+    renderView('extra', ['whenever', 'bins']);
+  }
+
+  /* ---------- tabs ---------- */
+  const TABS = [
+    { id: 'home',  label: 'HOME',      icon: 'house',    src: 'icons/tabs/home.svg',     color: '#8bac0f' },
+    { id: 'today', label: 'OGGI',      icon: 'sun',      src: 'icons/tabs/day.svg',      color: '#f5871f' },
+    { id: 'week',  label: 'SETT/MESE', icon: 'calendar', src: 'icons/tabs/calendar.svg', color: '#d73a6e' },
+    { id: 'extra', label: 'EXTRA',     icon: 'bin',      src: 'icons/tabs/extra.svg',    color: '#2ea8b8' }
+  ];
+  let activeView = 'home';
+  function makeTabIcon(tb) {
+    const img = document.createElement('img');
+    img.className = 'tab-icon';
+    img.src = tb.src;
+    img.alt = tb.label;
+    img.addEventListener('error', () => {
+      const span = document.createElement('span');
+      span.className = 'pixel';
+      renderPixel(span, P.ICONS[tb.icon], 4);
+      img.replaceWith(span);
+    });
+    return img;
+  }
+  function buildTabs() {
+    const bar = document.getElementById('tabbar');
+    bar.innerHTML = '';
+    TABS.forEach(tb => {
+      const b = document.createElement('button');
+      b.className = 'tab' + (tb.id === activeView ? ' active' : '');
+      b.dataset.view = tb.id;
+      b.dataset.color = tb.color;
+      b.appendChild(makeTabIcon(tb));
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = tb.label;
+      b.appendChild(label);
+      b.addEventListener('click', () => switchTab(tb.id));
+      bar.appendChild(b);
+    });
+  }
+  function hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function mixWithWhite(hex, w) {
+    return hexToRgb(hex).map(v => Math.round(v + (255 - v) * w));
+  }
+  function mixWithBlack(hex, w) {
+    return hexToRgb(hex).map(v => Math.round(v * (1 - w)));
+  }
+  function applyBackground() {
+    const tb = TABS.find(t => t.id === activeView);
+    if (!tb) return;
+    const rgb = getTheme() === 'dark' ? mixWithBlack(tb.color, 0.86) : mixWithWhite(tb.color, 0.8);
+    document.body.style.background = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+  }
+  function switchTab(id) {
+    activeView = id;
+    document.querySelectorAll('.tab').forEach(t => {
+      const active = t.dataset.view === id;
+      t.classList.toggle('active', active);
+      const c = t.dataset.color;
+      const label = t.querySelector('.label');
+      if (label) label.style.color = active ? c : '';
+      t.style.background = active ? (c + '18') : '';
+    });
+    applyBackground();
+    ['home', 'today', 'week', 'extra'].forEach(v => {
+      document.getElementById('view-' + v).classList.toggle('hidden', v !== id);
+    });
+  }
+
+  /* ---------- date ---------- */
   function refreshDate() {
     document.getElementById('date-label').textContent =
       new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -249,59 +492,214 @@
   function closeSettings() {
     document.getElementById('overlay').classList.add('hidden');
   }
+  function moveChoreAfter(chore, afterId) {
+    const arr = state.chores;
+    arr.splice(arr.indexOf(chore), 1);
+    const after = arr.findIndex(c => c.id === afterId);
+    arr.splice(after + 1, 0, chore);
+  }
+  function moveChoreToSectionTop(chore) {
+    const arr = state.chores;
+    arr.splice(arr.indexOf(chore), 1);
+    const first = arr.findIndex(c => c.section === chore.section);
+    if (first === -1) arr.push(chore); else arr.splice(first, 0, chore);
+  }
+
+  function buildEditorRow(chore) {
+    const row = document.createElement('div');
+    row.className = 'swipe-row';
+    row.dataset.id = chore.id;
+    row.dataset.section = chore.section;
+
+    const del = document.createElement('button');
+    del.className = 'swipe-del';
+    del.textContent = 'Elimina';
+    del.addEventListener('click', () => {
+      state.chores = state.chores.filter(c => c.id !== chore.id);
+      save(); renderChoreList(); renderAll();
+    });
+
+    const content = document.createElement('div');
+    content.className = 'swipe-content';
+
+    const lines = document.createElement('div');
+    lines.className = 'cr-lines';
+
+    const l1 = document.createElement('div');
+    l1.className = 'cr-line';
+    const name = document.createElement('input');
+    name.type = 'text'; name.value = chore.name;
+    name.addEventListener('change', () => { chore.name = name.value || chore.name; save(); });
+    const sec = document.createElement('select');
+    populateSectionSelect(sec); sec.value = chore.section;
+    sec.addEventListener('change', () => { chore.section = sec.value; save(); renderChoreList(); });
+    l1.appendChild(name); l1.appendChild(sec);
+
+    const l2 = document.createElement('div');
+    l2.className = 'cr-line';
+    const note = document.createElement('input');
+    note.type = 'text'; note.placeholder = 'nota'; note.value = chore.note || '';
+    note.addEventListener('change', () => { chore.note = note.value.trim() || undefined; save(); });
+    const boxes = document.createElement('input');
+    boxes.type = 'number'; boxes.min = '1'; boxes.max = '9';
+    boxes.value = chore.kind === 'daily' ? (chore.boxes || 1) : (chore.max || 1);
+    boxes.addEventListener('change', () => {
+      const n = Math.max(1, Math.min(9, parseInt(boxes.value, 10) || 1));
+      if (chore.kind === 'daily') chore.boxes = n; else chore.max = n;
+      boxes.value = n; save();
+    });
+    l2.appendChild(note); l2.appendChild(boxes);
+
+    lines.appendChild(l1); lines.appendChild(l2);
+
+    const handle = document.createElement('div');
+    handle.className = 'drag-handle';
+    handle.textContent = '≡';
+
+    content.appendChild(lines); content.appendChild(handle);
+    row.appendChild(del); row.appendChild(content);
+    return row;
+  }
+
   function renderChoreList() {
     const list = document.getElementById('chore-list');
     list.innerHTML = '';
-    state.chores.forEach(chore => {
-      const row = document.createElement('div');
-      row.className = 'chore-row';
+    P.SECTIONS.forEach(sec => {
+      const chores = state.chores.filter(c => c.section === sec.id);
+      if (!chores.length) return;
+      const hdr = document.createElement('div');
+      hdr.className = 'chore-group-title';
+      hdr.textContent = sec.title;
+      list.appendChild(hdr);
+      chores.forEach(chore => list.appendChild(buildEditorRow(chore)));
+    });
+    populateSectionSelect(document.getElementById('add-section'));
+  }
 
-      const name = document.createElement('input');
-      name.type = 'text'; name.value = chore.name;
-      name.addEventListener('change', () => { chore.name = name.value || chore.name; save(); });
+  function commitDrag(row) {
+    const id = row.dataset.id;
+    const chore = state.chores.find(c => c.id === id);
+    if (!chore) return;
+    const rect = row.getBoundingClientRect();
+    const mid = rect.top + rect.height / 2;
+    const rows = Array.from(document.querySelectorAll('#chore-list .swipe-row'))
+      .filter(r => r.dataset.section === chore.section && r !== row);
+    let target = null;
+    rows.forEach(r => {
+      const rr = r.getBoundingClientRect();
+      const rm = rr.top + rr.height / 2;
+      if (mid > rm) target = r;
+    });
+    if (!target) moveChoreToSectionTop(chore);
+    else moveChoreAfter(chore, target.dataset.id);
+    save(); renderChoreList(); renderAll();
+  }
 
-      const sec = document.createElement('select');
-      populateSectionSelect(sec); sec.value = chore.section;
-      sec.addEventListener('change', () => { chore.section = sec.value; save(); });
+  function initSettingsGestures(list) {
+    let drag = null;
 
-      const boxes = document.createElement('input');
-      boxes.type = 'number'; boxes.min = '1'; boxes.max = '9';
-      boxes.value = chore.kind === 'daily' ? (chore.boxes || 1) : (chore.max || 1);
-      boxes.addEventListener('change', () => {
-        const n = Math.max(1, Math.min(9, parseInt(boxes.value, 10) || 1));
-        if (chore.kind === 'daily') chore.boxes = n; else chore.max = n;
-        boxes.value = n; save();
-      });
+    function cleanupDrag() {
+      if (!drag) return;
+      drag.row.classList.remove('dragging');
+      drag.row.style.transform = '';
+      drag.row.style.position = '';
+      drag.row.style.zIndex = '';
+    }
 
-      const del = document.createElement('button');
-      del.textContent = '✕';
-      del.addEventListener('click', () => {
-        state.chores = state.chores.filter(c => c.id !== chore.id);
-        save(); renderChoreList(); render(); refreshMotivation();
-      });
-
-      row.appendChild(name); row.appendChild(sec); row.appendChild(boxes); row.appendChild(del);
-      list.appendChild(row);
+    list.addEventListener('pointerdown', (e) => {
+      const handle = e.target.closest('.drag-handle');
+      if (!handle) return;
+      const row = handle.closest('.swipe-row');
+      if (!row) return;
+      drag = { row, startY: e.clientY, active: false, id: e.pointerId };
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
     });
 
-    populateSectionSelect(document.getElementById('add-section'));
+    list.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dy = e.clientY - drag.startY;
+      if (!drag.active && Math.abs(dy) > 6) {
+        drag.active = true;
+        drag.row.classList.add('dragging');
+        drag.row.style.position = 'relative';
+        drag.row.style.zIndex = '10';
+      }
+      if (drag.active) drag.row.style.transform = 'translateY(' + dy + 'px)';
+    });
+
+    list.addEventListener('pointerup', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.active) commitDrag(drag.row);
+      cleanupDrag();
+      drag = null;
+    });
+    list.addEventListener('pointercancel', () => { if (drag) { cleanupDrag(); drag = null; } });
+
+    let sw = null;
+    list.addEventListener('touchstart', (e) => {
+      if (e.target.closest('.drag-handle')) return;
+      const content = e.target.closest('.swipe-content');
+      if (!content) return;
+      sw = { content, startX: e.touches[0].clientX, startY: e.touches[0].clientY, horizontal: false };
+    }, { passive: true });
+
+    list.addEventListener('touchmove', (e) => {
+      if (!sw) return;
+      const dx = e.touches[0].clientX - sw.startX;
+      const dy = e.touches[0].clientY - sw.startY;
+      if (!sw.horizontal) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) <= Math.abs(dy)) { sw = null; return; }
+        sw.horizontal = true;
+      }
+      const row = sw.content.closest('.swipe-row');
+      const base = row.classList.contains('open') ? -76 : 0;
+      const t = Math.max(-76, Math.min(0, base + dx));
+      sw.content.style.transition = 'none';
+      sw.content.style.transform = 'translateX(' + t + 'px)';
+      e.preventDefault();
+    }, { passive: false });
+
+    list.addEventListener('touchend', (e) => {
+      if (!sw) return;
+      const dx = e.changedTouches[0].clientX - sw.startX;
+      const row = sw.content.closest('.swipe-row');
+      const open = row.classList.contains('open');
+      list.querySelectorAll('.swipe-row.open').forEach(r => { r.classList.remove('open'); });
+      if ((dx < -30) || (open && dx > 30)) row.classList.add('open');
+      sw.content.style.transition = '';
+      sw.content.style.transform = '';
+      sw = null;
+    });
   }
 
   /* ---------- init ---------- */
   function init() {
+    buildTabs();
+    switchTab('home');
+    applyTheme(getTheme());
     refreshDate();
-    render();
-    refreshMotivation();
+    renderAll();
+
+    const undoBtn = document.createElement('button');
+    undoBtn.className = 'undo-toast';
+    undoBtn.id = 'undo-toast';
+    undoBtn.textContent = '↩ Annulla';
+    undoBtn.addEventListener('click', runUndo);
+    document.body.appendChild(undoBtn);
 
     document.getElementById('btn-settings').addEventListener('click', openSettings);
     document.getElementById('btn-close').addEventListener('click', closeSettings);
-    document.getElementById('overlay').addEventListener('click', (e) => { if (e.target === document.getElementById('overlay')) closeSettings(); });
-
-    document.getElementById('btn-reset-day').addEventListener('click', () => {
-      if (!confirm('Azzera le spunte di oggi?')) return;
-      delete state.daily[todayKey()];
-      save(); render(); refreshMotivation();
+    document.getElementById('btn-close-x').addEventListener('click', closeSettings);
+    document.getElementById('overlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('overlay')) closeSettings();
     });
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+    });
+
+    initSettingsGestures(document.getElementById('chore-list'));
 
     document.getElementById('add-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -310,11 +708,14 @@
       const section = document.getElementById('add-section').value;
       const kind = document.getElementById('add-kind').value;
       const n = Math.max(1, Math.min(9, parseInt(document.getElementById('add-boxes').value, 10) || 1));
+      const note = document.getElementById('add-note').value.trim();
       const chore = { id: 'c-' + Date.now(), section, kind, name };
       if (kind === 'daily') chore.boxes = n; else chore.max = n;
+      if (note) chore.note = note;
       state.chores.push(chore);
-      save(); renderChoreList(); render(); refreshMotivation();
+      save(); renderChoreList(); renderAll();
       document.getElementById('add-name').value = '';
+      document.getElementById('add-note').value = '';
     });
 
     document.getElementById('btn-export').addEventListener('click', () => {
@@ -338,7 +739,8 @@
           const data = JSON.parse(reader.result);
           if (!Array.isArray(data.chores)) throw new Error('formato non valido');
           state = data;
-          save(); renderChoreList(); render(); refreshMotivation();
+          if (typeof state.bestStreak !== 'number') state.bestStreak = 0;
+          save(); renderChoreList(); renderAll(); refreshDate();
         } catch (err) { alert('File non valido.'); }
       };
       reader.readAsText(f);
@@ -347,7 +749,7 @@
     document.getElementById('btn-reset-all').addEventListener('click', () => {
       if (!confirm('Ripristinare TUTTO ai valori di default? Perderai spunte e chore personalizzate.')) return;
       localStorage.removeItem(STORE_KEY);
-      seed(); renderChoreList(); render(); refreshMotivation(); refreshDate();
+      seed(); renderChoreList(); renderAll(); refreshDate();
     });
 
     if ('serviceWorker' in navigator) {

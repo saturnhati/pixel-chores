@@ -21,35 +21,35 @@
 
   <div class="app">
 
-    <header class="top">
-      <div class="title-block">
-        <h1>PIXEL<br>CHORES</h1>
-        <p class="date" id="date-label"></p>
+    <header class="topbar">
+      <div class="brand-block">
+        <h1 class="brand">PIXEL CHORES</h1>
+        <span class="date" id="date-label"></span>
       </div>
-      <div class="cat-box" id="cat-box">
-        <div class="pixel" id="cat"></div>
-        <div class="speech" id="speech">ciao!</div>
-      </div>
-      <div class="streak" id="streak">
-        <div class="pixel" id="streak-star"></div>
-        <div class="streak-num" id="streak-num">0</div>
-        <div class="streak-label">giorni</div>
+      <div class="head-actions">
+        <button class="icon-btn" id="btn-theme-toggle" aria-label="Tema"><span class="pixel" id="theme-icon"></span></button>
+        <button class="icon-btn" id="btn-settings" aria-label="Impostazioni"><img class="settings-icon" src="icons/settings.svg" alt="Impostazioni"></button>
       </div>
     </header>
 
-    <main id="sections"></main>
+    <main class="views">
+      <div id="view-home" class="view"></div>
+      <div id="view-today" class="view hidden"></div>
+      <div id="view-week" class="view hidden"></div>
+      <div id="view-extra" class="view hidden"></div>
+    </main>
 
-    <nav class="toolbar">
-      <button id="btn-reset-day">Resetta oggi</button>
-      <button id="btn-settings">Impostazioni</button>
-    </nav>
+    <nav class="tabbar" id="tabbar"></nav>
 
   </div>
 
   <!-- Modal impostazioni -->
   <div class="overlay hidden" id="overlay">
     <div class="modal">
-      <h2>IMPOSTAZIONI</h2>
+      <div class="modal-head">
+        <h2>IMPOSTAZIONI</h2>
+        <button class="modal-close" id="btn-close-x" aria-label="Chiudi">✕</button>
+      </div>
 
       <h3>Le mie chores</h3>
       <div id="chore-list"></div>
@@ -57,6 +57,7 @@
       <h3>Aggiungi chore</h3>
       <form id="add-form" autocomplete="off">
         <input type="text" id="add-name" placeholder="Nome chore" required>
+        <input type="text" id="add-note" placeholder="Nota (facoltativa)">
         <select id="add-section"></select>
         <select id="add-kind">
           <option value="daily">Giornaliera (1-2 caselle)</option>
