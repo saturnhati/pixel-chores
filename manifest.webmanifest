@@ -1,7 +1,7 @@
 {
   "name": "Pixel Chores",
   "short_name": "Chores",
-  "description": "Lista chores in stile pixel art Game Boy. I tuoi dati restano sul tuo dispositivo.",
+  "description": "Lista chores in stile pixel art. I tuoi dati restano sul tuo dispositivo.",
   "lang": "it",
   "start_url": ".",
   "scope": ".",

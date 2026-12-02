@@ -3,6 +3,7 @@
   'use strict';
 
   const P = window.PIXEL;
+  const L = function (key, vars) { return window.I18N.t(key, vars); };
   const STORE_KEY = 'pixel-chores:v1';
   const THEME_KEY = 'pixel-chores:theme';
   const LAST_EXPORT_KEY = 'pixel-chores:last-export';
@@ -23,7 +24,7 @@
   }
   function seed() {
     state = {
-      chores: P.DEFAULT_CHORES.map(c => Object.assign({}, c)),
+      chores: P.DEFAULT_CHORES.map(makeDefaultChore),
       daily: {},
       tally: {},
       bestStreak: 0
@@ -34,6 +35,10 @@
   let state = load();
   if (!state || !Array.isArray(state.chores)) seed();
   if (typeof state.bestStreak !== 'number') { state.bestStreak = 0; save(); }
+
+  /* Le installazioni precedenti non avevano `defaultId`: lo ricostruiamo
+     dall'id, così i nomi di default possono seguire la lingua. */
+  migrateDefaultIds();
 
   /* ---------- theme ---------- */
   function getTheme() { return localStorage.getItem(THEME_KEY) || 'dark'; }
@@ -74,6 +79,75 @@
   }
   const SECTION_BY_ID = {};
   P.SECTIONS.forEach(s => { SECTION_BY_ID[s.id] = s; });
+
+  /* ---------- i18n helpers ---------- */
+  function choreName(chore) {
+    return window.I18N.lang === 'en' && chore.nameEn ? chore.nameEn : chore.name;
+  }
+  function sectionTitle(sec) {
+    return window.I18N.lang === 'en' && sec.titleEn ? sec.titleEn : sec.title;
+  }
+  function makeDefaultChore(chore) {
+    const copy = Object.assign({}, chore);
+    delete copy.nameEn;
+    copy.name = choreName(chore);
+    copy.defaultId = chore.id;
+    return copy;
+  }
+  function migrateDefaultIds() {
+    let changed = false;
+    state.chores.forEach(function (chore) {
+      if (chore.defaultId) return;
+      const def = P.DEFAULT_CHORES.find(function (c) { return c.id === chore.id; });
+      if (def) { chore.defaultId = def.id; changed = true; }
+    });
+    if (changed) save();
+  }
+  function localizeDefaultChores() {
+    state.chores.forEach(function (chore) {
+      if (!chore.defaultId) return;
+      const def = P.DEFAULT_CHORES.find(function (c) { return c.id === chore.defaultId; });
+      if (def) chore.name = choreName(def);
+    });
+    save();
+  }
+  function applyStaticI18n() {
+    document.documentElement.lang = window.I18N.lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = L(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      el.placeholder = L(el.dataset.i18nPlaceholder);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      el.setAttribute('aria-label', L(el.dataset.i18nAria));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+      el.title = L(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll('[data-i18n-content]').forEach(function (el) {
+      el.setAttribute('content', L(el.dataset.i18nContent));
+    });
+  }
+  function syncLangSwitch() {
+    document.querySelectorAll('[data-lang]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.lang === window.I18N.lang));
+    });
+  }
+  function setLanguage(lang) {
+    if (lang !== 'it' && lang !== 'en') return;
+    if (lang === window.I18N.lang) return;
+    window.I18N.setLang(lang);
+    localizeDefaultChores();
+    applyStaticI18n();
+    syncLangSwitch();
+    buildTabs();
+    refreshDate();
+    renderAll();
+    const overlay = document.getElementById('overlay');
+    if (!overlay.classList.contains('hidden')) renderChoreList();
+    switchTab(activeView);
+  }
 
   /* ---------- state access ---------- */
   function dailyArr(chore) {
@@ -171,11 +245,19 @@
       || Object.keys(state.tally || {}).length > 0
       || (state.bestStreak || 0) > 0;
   }
+  function backupAgeLabel(at) {
+    if (!at) return L('backup.never');
+    const days = daysSince(at);
+    if (days === 0) return L('backup.today');
+    if (days === 1) return L('backup.dayAgo');
+    return L('backup.daysAgo', { n: days });
+  }
   function backupInfo() {
     const at = lastExportAt();
-    if (!at) return { stale: hasProgress(), label: 'mai' };
-    const days = daysSince(at);
-    return { stale: days >= BACKUP_DAYS, label: days === 0 ? 'oggi' : days + ' giorni fa' };
+    return {
+      stale: at ? daysSince(at) >= BACKUP_DAYS : hasProgress(),
+      label: backupAgeLabel(at)
+    };
   }
   function backupSnoozed() {
     const until = Number(localStorage.getItem(BACKUP_SNOOZE_KEY));
@@ -197,16 +279,11 @@
     const el = document.getElementById('backup-status');
     if (!el) return;
     const info = backupInfo();
-    el.textContent = 'Ultimo backup: ' + info.label + (info.stale ? ' · backup consigliato' : '');
+    el.textContent = L('backup.last', { label: info.label }) + (info.stale ? L('backup.recommended') : '');
     el.classList.toggle('warn', info.stale);
   }
 
   /* ---------- motivation ---------- */
-  const SPEECH = {
-    happy: 'tutto fatto, gg!',
-    neutral: 'quasi lì...',
-    sleepy: 'dai, si comincia!'
-  };
   let prevAllDone = null;
   function computeStreak() {
     let s = 0;
@@ -259,9 +336,9 @@
     if (cur > state.bestStreak) { state.bestStreak = cur; save(); }
 
     document.getElementById('cat').innerHTML = CAT_ART[mood];
-    document.getElementById('speech').textContent = SPEECH[mood];
+    document.getElementById('speech').textContent = L('speech.' + mood);
     document.getElementById('streak-num').textContent = cur;
-    document.getElementById('record-num').textContent = 'RECORD ' + state.bestStreak;
+    document.getElementById('record-num').textContent = L('home.record', { n: state.bestStreak });
     renderPixel(document.getElementById('streak-star'), P.ICONS.star, 3);
 
     const allDone = doneCount === dailies.length && dailies.length > 0;
@@ -325,7 +402,7 @@
       const clear = document.createElement('button');
       clear.className = 'tally-clear';
       clear.textContent = '✕';
-      clear.title = 'Azzera';
+      clear.title = L('chore.clear');
       clear.addEventListener('click', () => {
         const k = periodKey(chore.section);
         const prev = tallyCount(chore);
@@ -355,7 +432,7 @@
     renderPixel(icon, P.ICONS[sec.icon], 3);
     const t = document.createElement('span');
     t.className = 't';
-    t.textContent = sec.title;
+    t.textContent = sectionTitle(sec);
     const pct = document.createElement('span');
     pct.className = 'pct';
     head.appendChild(icon); head.appendChild(t); head.appendChild(pct);
@@ -412,7 +489,7 @@
     const num = document.createElement('span');
     num.className = 'streak-num'; num.id = 'streak-num';
     const lab = document.createElement('span');
-    lab.textContent = 'giorni di fila';
+    lab.textContent = L('home.streak');
     streak.appendChild(star); streak.appendChild(num); streak.appendChild(lab);
     const record = document.createElement('div');
     record.className = 'record';
@@ -430,15 +507,15 @@
       row.className = 'backup-row';
       row.id = 'backup-row';
       const text = document.createElement('span');
-      text.textContent = 'Backup consigliato (' + info.label + ')';
+      text.textContent = L('backup.recommendedRow', { label: info.label });
       const exportBtn = document.createElement('button');
       exportBtn.type = 'button';
-      exportBtn.textContent = 'Esporta ora';
+      exportBtn.textContent = L('backup.exportNow');
       exportBtn.addEventListener('click', exportState);
       const dismiss = document.createElement('button');
       dismiss.type = 'button';
       dismiss.className = 'backup-dismiss';
-      dismiss.setAttribute('aria-label', 'Posticipa');
+      dismiss.setAttribute('aria-label', L('backup.snooze'));
       dismiss.textContent = '✕';
       dismiss.addEventListener('click', () => {
         localStorage.setItem(BACKUP_SNOOZE_KEY, String(Date.now() + BACKUP_SNOOZE_DAYS * 86400000));
@@ -452,7 +529,7 @@
 
     const title = document.createElement('div');
     title.className = 'mini-title';
-    title.textContent = 'DA FARE OGGI';
+    title.textContent = L('home.todo');
     c.appendChild(title);
 
     const list = document.createElement('div');
@@ -461,7 +538,7 @@
     if (!next.length) {
       const e = document.createElement('div');
       e.className = 'empty';
-      e.textContent = 'Niente da fare! gg';
+      e.textContent = L('home.empty');
       list.appendChild(e);
     } else {
       next.forEach(ch => list.appendChild(buildChoreRow(ch)));
@@ -470,9 +547,9 @@
 
     const btn = document.createElement('button');
     btn.className = 'ghost';
-    btn.textContent = '↺ Azzera oggi';
+    btn.textContent = L('home.resetToday');
     btn.addEventListener('click', () => {
-      if (confirm('Azzera le spunte di oggi?')) {
+      if (confirm(L('home.resetConfirm'))) {
         delete state.daily[todayKey()];
         save(); renderAll();
       }
@@ -485,7 +562,7 @@
     const form = document.createElement('form');
     form.className = 'quick-add';
     const qi = document.createElement('input');
-    qi.type = 'text'; qi.placeholder = 'nuovo task di oggi…';
+    qi.type = 'text'; qi.placeholder = L('home.quickAdd');
     const ok = document.createElement('button');
     ok.type = 'submit'; ok.textContent = '+';
     form.appendChild(qi); form.appendChild(ok);
@@ -512,17 +589,17 @@
 
   /* ---------- tabs ---------- */
   const TABS = [
-    { id: 'home',  label: 'HOME',      icon: 'house',    src: 'icons/tabs/home.svg',     color: '#6f8c12' },
-    { id: 'today', label: 'OGGI',      icon: 'sun',      src: 'icons/tabs/day.svg',      color: '#c96a0f' },
-    { id: 'week',  label: 'SETT/MESE', icon: 'calendar', src: 'icons/tabs/calendar.svg', color: '#a92a50' },
-    { id: 'extra', label: 'EXTRA',     icon: 'bin',      src: 'icons/tabs/extra.svg',    color: '#126b77' }
+    { id: 'home',  key: 'tab.home',  icon: 'house',    src: 'icons/tabs/home.svg',     color: '#6f8c12' },
+    { id: 'today', key: 'tab.today', icon: 'sun',      src: 'icons/tabs/day.svg',      color: '#c96a0f' },
+    { id: 'week',  key: 'tab.week',  icon: 'calendar', src: 'icons/tabs/calendar.svg', color: '#a92a50' },
+    { id: 'extra', key: 'tab.extra', icon: 'bin',      src: 'icons/tabs/extra.svg',    color: '#126b77' }
   ];
   let activeView = 'home';
   function makeTabIcon(tb) {
     const img = document.createElement('img');
     img.className = 'tab-icon';
     img.src = tb.src;
-    img.alt = tb.label;
+    img.alt = L(tb.key);
     img.addEventListener('error', () => {
       const span = document.createElement('span');
       span.className = 'pixel';
@@ -543,7 +620,7 @@
       b.appendChild(makeTabIcon(tb));
       const label = document.createElement('span');
       label.className = 'label';
-      label.textContent = tb.label;
+      label.textContent = L(tb.key);
       b.appendChild(label);
       b.addEventListener('click', () => switchTab(tb.id));
       bar.appendChild(b);
@@ -581,7 +658,7 @@
   /* ---------- date ---------- */
   function refreshDate() {
     document.getElementById('date-label').textContent =
-      new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+      new Date().toLocaleDateString(window.I18N.lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   }
 
   /* ---------- settings ---------- */
@@ -589,7 +666,7 @@
     sel.innerHTML = '';
     P.SECTIONS.forEach(s => {
       const o = document.createElement('option');
-      o.value = s.id; o.textContent = s.title;
+      o.value = s.id; o.textContent = sectionTitle(s);
       sel.appendChild(o);
     });
   }
@@ -621,7 +698,7 @@
 
     const del = document.createElement('button');
     del.className = 'swipe-del';
-    del.textContent = 'Elimina';
+    del.textContent = L('chore.delete');
     del.addEventListener('click', () => {
       state.chores = state.chores.filter(c => c.id !== chore.id);
       save(); renderChoreList(); renderAll();
@@ -637,7 +714,16 @@
     l1.className = 'cr-line cr-line-top';
     const name = document.createElement('input');
     name.type = 'text'; name.value = chore.name;
-    name.addEventListener('change', () => { chore.name = name.value || chore.name; save(); });
+    name.addEventListener('change', () => {
+      const value = name.value.trim();
+      if (value && value !== chore.name) {
+        chore.name = value;
+        delete chore.defaultId;
+        save();
+      } else {
+        name.value = chore.name;
+      }
+    });
     const sec = document.createElement('select');
     populateSectionSelect(sec); sec.value = chore.section;
     sec.addEventListener('change', () => { chore.section = sec.value; save(); renderChoreList(); });
@@ -654,7 +740,7 @@
     const l2 = document.createElement('div');
     l2.className = 'cr-line cr-line-bottom';
     const note = document.createElement('input');
-    note.type = 'text'; note.placeholder = 'nota'; note.value = chore.note || '';
+    note.type = 'text'; note.placeholder = L('chore.notePlaceholder'); note.value = chore.note || '';
     note.addEventListener('change', () => { chore.note = note.value.trim() || undefined; save(); });
     l2.appendChild(note);
 
@@ -677,7 +763,7 @@
       if (!chores.length) return;
       const hdr = document.createElement('div');
       hdr.className = 'chore-group-title';
-      hdr.textContent = sec.title;
+      hdr.textContent = sectionTitle(sec);
       list.appendChild(hdr);
       chores.forEach(chore => list.appendChild(buildEditorRow(chore)));
     });
@@ -783,6 +869,8 @@
 
   /* ---------- init ---------- */
   function init() {
+    applyStaticI18n();
+    syncLangSwitch();
     buildTabs();
     switchTab('home');
     applyTheme(getTheme());
@@ -792,7 +880,7 @@
     const undoBtn = document.createElement('button');
     undoBtn.className = 'undo-toast';
     undoBtn.id = 'undo-toast';
-    undoBtn.textContent = '↩ Annulla';
+    undoBtn.textContent = L('toast.undo');
     undoBtn.addEventListener('click', runUndo);
     document.body.appendChild(undoBtn);
 
@@ -801,6 +889,10 @@
     document.getElementById('btn-close-x').addEventListener('click', closeSettings);
     document.getElementById('overlay').addEventListener('click', (e) => {
       if (e.target === document.getElementById('overlay')) closeSettings();
+    });
+
+    document.querySelectorAll('[data-lang]').forEach(function (btn) {
+      btn.addEventListener('click', function () { setLanguage(btn.dataset.lang); });
     });
 
     document.getElementById('btn-theme-toggle').addEventListener('click', () => {
@@ -838,17 +930,19 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (!Array.isArray(data.chores)) throw new Error('formato non valido');
+          if (!Array.isArray(data.chores)) throw new Error('invalid format');
           state = data;
           if (typeof state.bestStreak !== 'number') state.bestStreak = 0;
+          migrateDefaultIds();
+          localizeDefaultChores();
           save(); renderChoreList(); renderAll(); refreshDate();
-        } catch (err) { alert('File non valido.'); }
+        } catch (err) { alert(L('import.invalid')); }
       };
       reader.readAsText(f);
     });
 
     document.getElementById('btn-reset-all').addEventListener('click', () => {
-      if (!confirm('Ripristinare TUTTO ai valori di default? Perderai spunte e chore personalizzate.')) return;
+      if (!confirm(L('reset.confirm'))) return;
       localStorage.removeItem(STORE_KEY);
       seed(); renderChoreList(); renderAll(); refreshDate();
     });

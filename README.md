@@ -1,99 +1,117 @@
 # Pixel Chores
 
-Lista chores in stile pixel art **Game Boy**, come PWA installabile sul telefono.
+[Italiano](README.it.md) · **English**
+
+A pixel-art chore list, built as an installable PWA.
 
 Live: https://pixel-chores.saturnhati.com
 
-## Cosa fa
+## What it does
 
-- Spunte interattive (tocca per segnare) salvate in automatico
-- Chore giornaliere, settimanali, mensili e "quando serve"
-- Streak dei giorni completati + gattino che reagisce
-- Installabile come app (Aggiungi a Home Screen), funziona offline
-- Chore personalizzabili dall'interfaccia (aggiungi/rinomina/elimina)
+- Tap-to-check chores, saved automatically
+- Daily, weekly, monthly and "when needed" chores
+- Streak of completed days, plus a cat that reacts to your progress
+- Installable as an app (Add to Home Screen) and fully offline
+- Chores can be added, renamed, reordered and deleted from the UI
+- Italian and English UI, with a language switch in the top bar
 
-## Privacy / dove stanno i dati
+## Language
 
-Tutto ciò che è **tuo** (spunte, streak, chore modificate) vive **solo** nel
-`localStorage` del browser del dispositivo che stai usando. Non viene caricato
-su nessun server e **non è incluso nel repository**.
+On first launch the app follows the browser language: Italian for `it-*`,
+English for everything else. The choice is saved in the browser and can be
+changed at any time with the **IT / EN** switch in the top bar.
 
-Dopo 30 giorni senza export, se ci sono progressi l'app mostra un promemoria
-nella home; si può esportare subito o posticipare di 7 giorni. L'export JSON è
-l'unico backup portabile tra dispositivi.
+Default chore names and section titles are translated too. Chores you create
+or rename keep exactly the text you typed, in either language.
 
-Nel repo ci sono solo:
-- il codice dell'app
-- le chore **di default** (`js/defaults.js`), cioè il punto di partenza per un nuovo utente
+## Privacy / where data lives
 
-Quindi puoi rendere il repo pubblico senza esporre i tuoi dati personali.
+Everything that is **yours** (checks, streaks, edited chores) lives **only** in
+the `localStorage` of the browser on the device you are using. It is never
+uploaded to a server and is **not** part of this repository.
 
-## Font e offline
+The app never sends your data anywhere: the host only serves static files.
 
-Silkscreen (testo e UI) e Press Start 2P (titoli) sono inclusi in `fonts/`
-(SIL Open Font License, testi in `fonts/OFL-*.txt`). Non ci sono richieste a
-Google Fonts e il service worker li precacha, quindi l'app resta leggibile anche
-offline.
+After 30 days without an export, if there is any progress, the app shows a
+reminder on the home screen. You can export right away or snooze it for 7 days.
+The JSON export is the only portable backup between devices.
 
-## Aggiornamenti PWA
+The repository only contains:
 
-`sw.js` usa `CACHE = 'pixel-chores-v6'`.
+- the app code
+- the **default** chores (`js/defaults.js`), i.e. the starting point for a new user
 
-- La navigazione è **network-first**: `index.html` viene aggiornato appena il
-  dispositivo è online.
-- Gli asset sono **cache-first** e si aggiornano cambiando la versione della cache.
-- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v7`, `v8`, ...)
-  e deploya. L'app mostra il banner **Nuova versione disponibile** con il
-  pulsante **Aggiorna**; il nuovo worker resta in attesa finché l'utente non
-  conferma.
-- Se esiste ancora la cache molto vecchia `pixel-chores-v2`, il worker si
-  attiva subito per sbloccare quei client, che non hanno il banner.
+So the repository can be public without exposing your personal data.
 
-Il tema predefinito è scuro; il toggle in alto passa a quello chiaro e la scelta
-resta salvata nel browser.
+## Fonts and offline
 
-## Personalizzare le chore di default
+Silkscreen (UI and body text) and Press Start 2P (headings) are bundled in
+`fonts/` (SIL Open Font License, licence texts in `fonts/OFL-*.txt`). There are
+no requests to Google Fonts, and the service worker precaches them, so the app
+stays readable offline.
 
-Modifica `js/defaults.js`:
-- `DEFAULT_CHORES`: elenco delle chore iniziali
-  - `kind: 'daily'` → caselle giornaliere (usa `boxes: 1` o `2`)
-  - `kind: 'tally'` → contatore (usa `max: N`)
-  - `section`: una tra `daily`, `weekly`, `monthly`, `whenever`, `bins`
-- `SECTIONS`: titoli/colori/periodo delle sezioni
-- `ICONS`: sprite pixel per stelle, sezioni e record (mappe di caratteri, palette in `PALETTE`); il gatto è un SVG neon in `js/app.js`
+## PWA updates
 
-## Sviluppo locale
+`sw.js` uses `CACHE = 'pixel-chores-v7'`.
 
-Serve un server statico (per il service worker):
+- Navigation is **network-first**: `index.html` is refreshed as soon as the
+  device is online.
+- Assets are **cache-first** and update when the cache version changes.
+- When you publish changes to HTML/CSS/JS, bump `CACHE` (`v8`, `v9`, ...) and
+  deploy. The app shows a **New version available** banner with an **Update**
+  button; the new worker waits until the user confirms.
+- If the very old `pixel-chores-v2` cache still exists, the worker activates
+  immediately to unblock those clients, which do not have the banner.
+
+The default theme is dark; the toggle at the top switches to light and the
+choice is saved in the browser.
+
+## Customizing the default chores
+
+Edit `js/defaults.js`:
+
+- `DEFAULT_CHORES`: the starting chores
+  - `kind: 'daily'` → daily boxes (use `boxes: 1` or `2`)
+  - `kind: 'tally'` → counter (use `max: N`)
+  - `section`: one of `daily`, `weekly`, `monthly`, `whenever`, `bins`
+  - `name` (Italian) and `nameEn` (English) are both required
+- `SECTIONS`: section titles (`title` / `titleEn`), colours and period
+- `ICONS`: pixel sprites for stars, sections and records (character maps, palette
+  in `PALETTE`); the cat is a neon SVG in `js/app.js`
+
+UI strings live in `js/i18n.js`.
+
+## Local development
+
+A static server is required (for the service worker):
 
 ```bash
 npm start
-# oppure
+# or
 python3 -m http.server 8000
 ```
 
-Poi apri `http://localhost:8000`. Non c'è build step.
-
+Then open `http://localhost:8000`. There is no build step.
 
 ## Font lab
 
-`font-lab/` è una pagina locale di confronto font, esclusa dal deploy e dal
-service worker. Si apre con `http://localhost:8100/font-lab/` quando la preview
-gira. Non fa parte della PWA.
+`font-lab/` is a local font comparison page, excluded from the deploy and from
+the service worker. Open `http://localhost:8100/font-lab/` while the preview
+server is running. It is not part of the PWA.
 
 ## Deploy
 
-La versione attuale è sul VPS, in `/var/www/pixel-chores`, servita da
+The current version is on the VPS, in `/var/www/pixel-chores`, served by
 `https://pixel-chores.saturnhati.com`.
 
-Sono possibili anche GitHub Pages o Netlify:
+GitHub Pages or Netlify also work:
 
-- **GitHub Pages**: Settings → Pages → branch `main`, cartella root.
-- **Netlify**: `netlify deploy --prod` dalla cartella del progetto.
+- **GitHub Pages**: Settings → Pages → branch `main`, root folder.
+- **Netlify**: `netlify deploy --prod` from the project folder.
 
-Serve HTTPS per installare la PWA. Dopo ogni deploy incrementa `CACHE` in
-`sw.js`.
+HTTPS is required to install the PWA. Bump `CACHE` in `sw.js` after every
+deploy.
 
-## Licenza
+## License
 
-MIT, vedi `LICENSE`.
+MIT, see `LICENSE`.

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pixel Chores</title>
-<meta name="description" content="Lista chores in stile pixel art Game Boy. I tuoi dati restano sul tuo dispositivo.">
+<meta name="description" content="Lista chores in stile pixel art. I tuoi dati restano sul tuo dispositivo." data-i18n-content="meta.description">
 <meta name="theme-color" content="#11160f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -24,8 +24,12 @@
         <span class="date" id="date-label"></span>
       </div>
       <div class="head-actions">
-        <button class="icon-btn" id="btn-theme-toggle" aria-label="Tema"><span class="pixel" id="theme-icon"></span></button>
-        <button class="icon-btn" id="btn-settings" aria-label="Impostazioni">
+        <div class="lang-switch" role="group" aria-label="Lingua" data-i18n-aria="aria.language">
+          <button type="button" data-lang="it" aria-pressed="true">IT</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="icon-btn" id="btn-theme-toggle" aria-label="Tema" data-i18n-aria="aria.theme"><span class="pixel" id="theme-icon"></span></button>
+        <button class="icon-btn" id="btn-settings" aria-label="Impostazioni" data-i18n-aria="aria.settings">
           <svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
@@ -46,48 +50,57 @@
   </div>
 
   <div class="update-banner hidden" id="update-banner" role="status">
-    <span>Nuova versione disponibile</span>
-    <button type="button" id="btn-update-reload">Aggiorna</button>
-    <button type="button" class="update-dismiss" id="btn-update-dismiss" aria-label="Chiudi">✕</button>
+    <span data-i18n="update.available">Nuova versione disponibile</span>
+    <button type="button" id="btn-update-reload" data-i18n="update.reload">Aggiorna</button>
+    <button type="button" class="update-dismiss" id="btn-update-dismiss" aria-label="Chiudi" data-i18n-aria="aria.close">✕</button>
   </div>
 
   <!-- Modal impostazioni -->
   <div class="overlay hidden" id="overlay">
     <div class="modal">
       <div class="modal-head">
-        <h2>IMPOSTAZIONI</h2>
-        <button class="modal-close" id="btn-close-x" aria-label="Chiudi">✕</button>
+        <h2 data-i18n="settings.title">IMPOSTAZIONI</h2>
+        <button class="modal-close" id="btn-close-x" aria-label="Chiudi" data-i18n-aria="aria.close">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
 
-      <h3>Le mie chores</h3>
+      <h3 data-i18n="settings.myChores">Le mie chores</h3>
       <div id="chore-list"></div>
 
-      <h3>Aggiungi chore</h3>
+      <h3 data-i18n="settings.addChore">Aggiungi chore</h3>
       <form id="add-form" autocomplete="off">
-        <input type="text" id="add-name" placeholder="Nome chore" required>
-        <input type="text" id="add-note" placeholder="Nota (facoltativa)">
+        <input type="text" id="add-name" placeholder="Nome chore" data-i18n-placeholder="settings.choreName" required>
+        <input type="text" id="add-note" placeholder="Nota (facoltativa)" data-i18n-placeholder="settings.notePlaceholder">
         <select id="add-section"></select>
         <select id="add-kind">
-          <option value="daily">Giornaliera (1-2 caselle)</option>
-          <option value="tally">Contatore (tally)</option>
+          <option value="daily" data-i18n="settings.kind.daily">Giornaliera (1-2 caselle)</option>
+          <option value="tally" data-i18n="settings.kind.tally">Contatore (tally)</option>
         </select>
-        <input type="number" id="add-boxes" min="1" max="9" value="1" title="Numero caselle">
-        <button type="submit">Aggiungi</button>
+        <input type="number" id="add-boxes" min="1" max="9" value="1" title="Numero caselle" data-i18n-title="settings.boxes">
+        <button type="submit" data-i18n="settings.add">Aggiungi</button>
       </form>
 
-      <h3>Dati</h3>
+      <h3 data-i18n="settings.data">Dati</h3>
       <div class="data-row">
-        <button id="btn-export">Esporta (JSON)</button>
-        <button id="btn-import">Importa</button>
+        <button id="btn-export" data-i18n="settings.export">Esporta (JSON)</button>
+        <button id="btn-import" data-i18n="settings.import">Importa</button>
         <input type="file" id="import-file" accept="application/json" hidden>
       </div>
-      <p class="hint">I tuoi dati (spunte, streak, chore personalizzate) vivono solo nel browser di questo dispositivo. Non vengono caricati da nessuna parte.</p>
+      <p class="hint" data-i18n="settings.privacy">I tuoi dati (spunte, streak, chore personalizzate) vivono solo nel browser di questo dispositivo. Non vengono caricati da nessuna parte.</p>
       <p class="backup-status" id="backup-status"></p>
-      <button id="btn-reset-all" class="danger">Ripristina tutto ai default</button>
-      <button id="btn-close" class="close">Chiudi</button>
+      <div class="danger-zone">
+        <h3 class="danger-title" data-i18n="settings.dangerTitle">ZONA PERICOLOSA</h3>
+        <p class="hint" data-i18n="settings.dangerHint">Elimina spunte, streak e chore personalizzate. L'operazione non si può annullare.</p>
+        <button id="btn-reset-all" class="danger" data-i18n="settings.reset">Ripristina i dati di partenza</button>
+      </div>
+      <button id="btn-close" class="close" data-i18n="settings.close">Chiudi</button>
     </div>
   </div>
 
+  <script src="js/i18n.js"></script>
   <script src="js/defaults.js"></script>
   <script src="js/app.js"></script>
 </body>

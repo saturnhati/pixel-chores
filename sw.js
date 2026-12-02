@@ -1,9 +1,10 @@
 /* Pixel Chores — service worker (cache offline) */
-const CACHE = 'pixel-chores-v6';
+const CACHE = 'pixel-chores-v7';
 const ASSETS = [
   './',
   './index.html',
   './css/style.css',
+  './js/i18n.js',
   './js/defaults.js',
   './js/app.js',
   './manifest.webmanifest',

@@ -2,7 +2,7 @@
   "name": "pixel-chores",
   "version": "1.0.0",
   "private": true,
-  "description": "PWA pixel art per gestire le faccende di casa, con dati solo in locale.",
+  "description": "Pixel-art PWA for household chores, with local-only data and an Italian/English UI.",
   "scripts": {
     "start": "npx --yes serve .",
     "dev": "npx --yes serve ."
