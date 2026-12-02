@@ -18,6 +18,10 @@ Tutto ciò che è **tuo** (spunte, streak, chore modificate) vive **solo** nel
 `localStorage` del browser del dispositivo che stai usando. Non viene caricato
 su nessun server e **non è incluso nel repository**.
 
+Dopo 30 giorni senza export, se ci sono progressi l'app mostra un promemoria
+nella home; si può esportare subito o posticipare di 7 giorni. L'export JSON è
+l'unico backup portabile tra dispositivi.
+
 Nel repo ci sono solo:
 - il codice dell'app
 - le chore **di default** (`js/defaults.js`), cioè il punto di partenza per un nuovo utente
@@ -33,12 +37,12 @@ offline.
 
 ## Aggiornamenti PWA
 
-`sw.js` usa `CACHE = 'pixel-chores-v5'`.
+`sw.js` usa `CACHE = 'pixel-chores-v6'`.
 
 - La navigazione è **network-first**: `index.html` viene aggiornato appena il
   dispositivo è online.
 - Gli asset sono **cache-first** e si aggiornano cambiando la versione della cache.
-- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v6`, `v7`, ...)
+- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v7`, `v8`, ...)
   e deploya. L'app mostra il banner **Nuova versione disponibile** con il
   pulsante **Aggiorna**; il nuovo worker resta in attesa finché l'utente non
   conferma.

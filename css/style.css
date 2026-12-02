@@ -819,3 +819,36 @@ body { font-size: 18px; }
 .update-banner button { font-size: 15px; }
 .undo-toast { font-size: 16px; }
 .ghost { font-size: 14px; }
+
+/* ---------- Backup reminder ---------- */
+.backup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--orange);
+  border-radius: 8px;
+  background: rgba(255, 210, 77, .08);
+  color: var(--orange);
+  font-size: 13px;
+}
+.backup-row button {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 2px 8px;
+  border: 1px solid var(--orange);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--orange);
+  cursor: pointer;
+}
+.backup-row .backup-dismiss {
+  padding: 0 2px;
+  border: 0;
+  font-size: 15px;
+}
+.backup-status { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.backup-status.warn { color: var(--orange); }

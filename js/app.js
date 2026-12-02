@@ -5,6 +5,10 @@
   const P = window.PIXEL;
   const STORE_KEY = 'pixel-chores:v1';
   const THEME_KEY = 'pixel-chores:theme';
+  const LAST_EXPORT_KEY = 'pixel-chores:last-export';
+  const BACKUP_SNOOZE_KEY = 'pixel-chores:backup-snooze';
+  const BACKUP_DAYS = 30;
+  const BACKUP_SNOOZE_DAYS = 7;
 
   /* ---------- storage ---------- */
   function load() {
@@ -152,6 +156,49 @@
         el.appendChild(d);
       }
     }
+  }
+
+  /* ---------- backup reminder ---------- */
+  function lastExportAt() {
+    const value = Number(localStorage.getItem(LAST_EXPORT_KEY));
+    return Number.isFinite(value) && value > 0 ? value : null;
+  }
+  function daysSince(timestamp) {
+    return Math.floor((Date.now() - timestamp) / 86400000);
+  }
+  function hasProgress() {
+    return Object.keys(state.daily || {}).length > 0
+      || Object.keys(state.tally || {}).length > 0
+      || (state.bestStreak || 0) > 0;
+  }
+  function backupInfo() {
+    const at = lastExportAt();
+    if (!at) return { stale: hasProgress(), label: 'mai' };
+    const days = daysSince(at);
+    return { stale: days >= BACKUP_DAYS, label: days === 0 ? 'oggi' : days + ' giorni fa' };
+  }
+  function backupSnoozed() {
+    const until = Number(localStorage.getItem(BACKUP_SNOOZE_KEY));
+    return Number.isFinite(until) && until > Date.now();
+  }
+  function exportState() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pixel-chores-backup.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    localStorage.setItem(LAST_EXPORT_KEY, String(Date.now()));
+    updateBackupStatus();
+    const row = document.getElementById('backup-row');
+    if (row) row.remove();
+  }
+  function updateBackupStatus() {
+    const el = document.getElementById('backup-status');
+    if (!el) return;
+    const info = backupInfo();
+    el.textContent = 'Ultimo backup: ' + info.label + (info.stale ? ' · backup consigliato' : '');
+    el.classList.toggle('warn', info.stale);
   }
 
   /* ---------- motivation ---------- */
@@ -376,6 +423,31 @@
     recNum.id = 'record-num';
     record.appendChild(trophy); record.appendChild(recNum);
     hero.appendChild(cat); hero.appendChild(speech); hero.appendChild(streak); hero.appendChild(record);
+
+    const info = backupInfo();
+    if (info.stale && !backupSnoozed()) {
+      const row = document.createElement('div');
+      row.className = 'backup-row';
+      row.id = 'backup-row';
+      const text = document.createElement('span');
+      text.textContent = 'Backup consigliato (' + info.label + ')';
+      const exportBtn = document.createElement('button');
+      exportBtn.type = 'button';
+      exportBtn.textContent = 'Esporta ora';
+      exportBtn.addEventListener('click', exportState);
+      const dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.className = 'backup-dismiss';
+      dismiss.setAttribute('aria-label', 'Posticipa');
+      dismiss.textContent = '✕';
+      dismiss.addEventListener('click', () => {
+        localStorage.setItem(BACKUP_SNOOZE_KEY, String(Date.now() + BACKUP_SNOOZE_DAYS * 86400000));
+        row.remove();
+      });
+      row.appendChild(text); row.appendChild(exportBtn); row.appendChild(dismiss);
+      hero.appendChild(row);
+    }
+
     c.appendChild(hero);
 
     const title = document.createElement('div');
@@ -435,6 +507,7 @@
     renderView('today', ['daily']);
     renderView('week', ['weekly', 'monthly']);
     renderView('extra', ['whenever', 'bins']);
+    updateBackupStatus();
   }
 
   /* ---------- tabs ---------- */
@@ -753,14 +826,7 @@
       document.getElementById('add-note').value = '';
     });
 
-    document.getElementById('btn-export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'pixel-chores-backup.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
+    document.getElementById('btn-export').addEventListener('click', exportState);
 
     document.getElementById('btn-import').addEventListener('click', () => {
       document.getElementById('import-file').click();

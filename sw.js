@@ -1,5 +1,5 @@
 /* Pixel Chores — service worker (cache offline) */
-const CACHE = 'pixel-chores-v5';
+const CACHE = 'pixel-chores-v6';
 const ASSETS = [
   './',
   './index.html',
