@@ -32,7 +32,7 @@
   if (typeof state.bestStreak !== 'number') { state.bestStreak = 0; save(); }
 
   /* ---------- theme ---------- */
-  function getTheme() { return localStorage.getItem(THEME_KEY) || 'light'; }
+  function getTheme() { return localStorage.getItem(THEME_KEY) || 'dark'; }
   function renderThemeIcon() {
     const el = document.getElementById('theme-icon');
     if (!el) return;
@@ -41,6 +41,8 @@
   function applyTheme(t) {
     document.body.classList.toggle('dark', t === 'dark');
     localStorage.setItem(THEME_KEY, t);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#11160f' : '#f1ecd8');
     renderThemeIcon();
     applyBackground();
   }
@@ -117,7 +119,7 @@
   function confettiBurst() {
     const layer = document.createElement('div');
     layer.className = 'confetti-layer';
-    const colors = ['#8bac0f', '#d73a6e', '#2ea8b8', '#f5871f', '#ffd23f', '#6b8cae'];
+    const colors = ['#6f8c12', '#a92a50', '#126b77', '#c96a0f', '#ffd23f', '#6b8cae'];
     for (let i = 0; i < 50; i++) {
       const p = document.createElement('div');
       p.className = 'confetti-piece';
@@ -402,10 +404,10 @@
 
   /* ---------- tabs ---------- */
   const TABS = [
-    { id: 'home',  label: 'HOME',      icon: 'house',    src: 'icons/tabs/home.svg',     color: '#8bac0f' },
-    { id: 'today', label: 'OGGI',      icon: 'sun',      src: 'icons/tabs/day.svg',      color: '#f5871f' },
-    { id: 'week',  label: 'SETT/MESE', icon: 'calendar', src: 'icons/tabs/calendar.svg', color: '#d73a6e' },
-    { id: 'extra', label: 'EXTRA',     icon: 'bin',      src: 'icons/tabs/extra.svg',    color: '#2ea8b8' }
+    { id: 'home',  label: 'HOME',      icon: 'house',    src: 'icons/tabs/home.svg',     color: '#6f8c12' },
+    { id: 'today', label: 'OGGI',      icon: 'sun',      src: 'icons/tabs/day.svg',      color: '#c96a0f' },
+    { id: 'week',  label: 'SETT/MESE', icon: 'calendar', src: 'icons/tabs/calendar.svg', color: '#a92a50' },
+    { id: 'extra', label: 'EXTRA',     icon: 'bin',      src: 'icons/tabs/extra.svg',    color: '#126b77' }
   ];
   let activeView = 'home';
   function makeTabIcon(tb) {
@@ -429,6 +431,7 @@
       b.className = 'tab' + (tb.id === activeView ? ' active' : '');
       b.dataset.view = tb.id;
       b.dataset.color = tb.color;
+      b.style.setProperty('--tab-color', tb.color);
       b.appendChild(makeTabIcon(tb));
       const label = document.createElement('span');
       label.className = 'label';
@@ -451,7 +454,7 @@
   function applyBackground() {
     const tb = TABS.find(t => t.id === activeView);
     if (!tb) return;
-    const rgb = getTheme() === 'dark' ? mixWithBlack(tb.color, 0.86) : mixWithWhite(tb.color, 0.8);
+    const rgb = getTheme() === 'dark' ? mixWithBlack(tb.color, 0.92) : mixWithWhite(tb.color, 0.9);
     document.body.style.background = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
   }
   function switchTab(id) {
@@ -460,8 +463,6 @@
       const active = t.dataset.view === id;
       t.classList.toggle('active', active);
       const c = t.dataset.color;
-      const label = t.querySelector('.label');
-      if (label) label.style.color = active ? c : '';
       t.style.background = active ? (c + '18') : '';
     });
     applyBackground();
@@ -526,20 +527,13 @@
     lines.className = 'cr-lines';
 
     const l1 = document.createElement('div');
-    l1.className = 'cr-line';
+    l1.className = 'cr-line cr-line-top';
     const name = document.createElement('input');
     name.type = 'text'; name.value = chore.name;
     name.addEventListener('change', () => { chore.name = name.value || chore.name; save(); });
     const sec = document.createElement('select');
     populateSectionSelect(sec); sec.value = chore.section;
     sec.addEventListener('change', () => { chore.section = sec.value; save(); renderChoreList(); });
-    l1.appendChild(name); l1.appendChild(sec);
-
-    const l2 = document.createElement('div');
-    l2.className = 'cr-line';
-    const note = document.createElement('input');
-    note.type = 'text'; note.placeholder = 'nota'; note.value = chore.note || '';
-    note.addEventListener('change', () => { chore.note = note.value.trim() || undefined; save(); });
     const boxes = document.createElement('input');
     boxes.type = 'number'; boxes.min = '1'; boxes.max = '9';
     boxes.value = chore.kind === 'daily' ? (chore.boxes || 1) : (chore.max || 1);
@@ -548,7 +542,14 @@
       if (chore.kind === 'daily') chore.boxes = n; else chore.max = n;
       boxes.value = n; save();
     });
-    l2.appendChild(note); l2.appendChild(boxes);
+    l1.appendChild(name); l1.appendChild(sec); l1.appendChild(boxes);
+
+    const l2 = document.createElement('div');
+    l2.className = 'cr-line cr-line-bottom';
+    const note = document.createElement('input');
+    note.type = 'text'; note.placeholder = 'nota'; note.value = chore.note || '';
+    note.addEventListener('change', () => { chore.note = note.value.trim() || undefined; save(); });
+    l2.appendChild(note);
 
     lines.appendChild(l1); lines.appendChild(l2);
 

@@ -26,24 +26,27 @@ Quindi puoi rendere il repo pubblico senza esporre i tuoi dati personali.
 
 ## Font e offline
 
-VT323 e Press Start 2P sono inclusi in `fonts/` (SIL Open Font License, testi in
-`fonts/OFL-*.txt`). Non ci sono richieste a Google Fonts e il service worker li
-precacha, quindi l'app resta leggibile anche offline.
+Pixelify Sans (testo e UI) e Press Start 2P (titoli) sono inclusi in `fonts/`
+(SIL Open Font License, testi in `fonts/OFL-*.txt`). Non ci sono richieste a
+Google Fonts e il service worker li precacha, quindi l'app resta leggibile anche
+offline.
 
 ## Aggiornamenti PWA
 
-`sw.js` usa `CACHE = 'pixel-chores-v3'`.
+`sw.js` usa `CACHE = 'pixel-chores-v4'`.
 
 - La navigazione è **network-first**: `index.html` viene aggiornato appena il
   dispositivo è online.
 - Gli asset sono **cache-first** e si aggiornano cambiando la versione della cache.
-- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v4`, `v5`, ...)
+- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v5`, `v6`, ...)
   e deploya. L'app mostra il banner **Nuova versione disponibile** con il
-  pulsante **Aggiorna**.
+  pulsante **Aggiorna**; il nuovo worker resta in attesa finché l'utente non
+  conferma.
+- Se esiste ancora la cache molto vecchia `pixel-chores-v2`, il worker si
+  attiva subito per sbloccare quei client, che non hanno il banner.
 
-La v3 attiva subito il nuovo service worker per sbloccare le installazioni ferme
-sulla cache v2. Per la prossima release rimuovi `self.skipWaiting()` da
-`install`: l'attivazione passerà dal pulsante in pagina.
+Il tema predefinito è scuro; il toggle in alto passa a quello chiaro e la scelta
+resta salvata nel browser.
 
 ## Personalizzare le chore di default
 

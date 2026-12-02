@@ -1,5 +1,5 @@
 /* Pixel Chores — service worker (cache offline) */
-const CACHE = 'pixel-chores-v3';
+const CACHE = 'pixel-chores-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const ASSETS = [
   './js/defaults.js',
   './js/app.js',
   './manifest.webmanifest',
-  './fonts/vt323-latin.woff2',
+  './fonts/pixelify-sans-latin.woff2',
   './fonts/pressstart2p-latin.woff2',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -22,10 +22,14 @@ const ASSETS = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => {
-      /* v3 ponte: attiva subito per far uscire i client fermi sulla cache v2.
-         Dalla v4 questa riga va rimossa: l'update passa dal prompt in pagina. */
-      return self.skipWaiting();
+    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(async () => {
+      const keys = await caches.keys();
+      /* Ponte per chi è ancora sulla v2: la vecchia app non ha il banner,
+         quindi il worker deve attivarsi subito. Dalla v3 in poi il prompt
+         controlla l'attivazione. */
+      if (keys.includes('pixel-chores-v2')) {
+        await self.skipWaiting();
+      }
     })
   );
 });
