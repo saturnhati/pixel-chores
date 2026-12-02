@@ -1,5 +1,5 @@
 /* Pixel Chores — service worker (cache offline) */
-const CACHE = 'pixel-chores-v2';
+const CACHE = 'pixel-chores-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const ASSETS = [
   './js/defaults.js',
   './js/app.js',
   './manifest.webmanifest',
+  './fonts/vt323-latin.woff2',
+  './fonts/pressstart2p-latin.woff2',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
@@ -20,7 +22,11 @@ const ASSETS = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => {
+      /* v3 ponte: attiva subito per far uscire i client fermi sulla cache v2.
+         Dalla v4 questa riga va rimossa: l'update passa dal prompt in pagina. */
+      return self.skipWaiting();
+    })
   );
 });
 
@@ -32,16 +38,35 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put('./index.html', copy));
+        return res;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then((cached) => {
       if (cached) return cached;
       return fetch(e.request).then((res) => {
+        if (!res || res.status !== 200 || res.type === 'opaque') return res;
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
         return res;
-      }).catch(() => caches.match('./index.html'));
+      });
     })
   );
 });

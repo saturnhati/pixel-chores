@@ -753,8 +753,49 @@
     });
 
     if ('serviceWorker' in navigator) {
+      let updateRequested = false;
+      const banner = document.getElementById('update-banner');
+      const updateButton = document.getElementById('btn-update-reload');
+      const dismissButton = document.getElementById('btn-update-dismiss');
+
+      function showUpdate(registration) {
+        if (!banner) return;
+        banner.classList.remove('hidden');
+        if (updateButton) {
+          updateButton.onclick = () => {
+            updateRequested = true;
+            if (registration.waiting) {
+              registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+            banner.classList.add('hidden');
+          };
+        }
+        if (dismissButton) {
+          dismissButton.onclick = () => banner.classList.add('hidden');
+        }
+      }
+
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.register('sw.js').then((registration) => {
+          if (registration.waiting) {
+            showUpdate(registration);
+          }
+          registration.addEventListener('updatefound', () => {
+            const worker = registration.installing;
+            if (!worker) return;
+            worker.addEventListener('statechange', () => {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdate(registration);
+              }
+            });
+          });
+        }).catch(() => {});
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (updateRequested) {
+            window.location.reload();
+          }
+        });
       });
     }
   }

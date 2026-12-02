@@ -2,6 +2,8 @@
 
 Lista chores in stile pixel art **Game Boy**, come PWA installabile sul telefono.
 
+Live: https://pixel-chores.saturnhati.com
+
 ## Cosa fa
 
 - Spunte interattive (tocca per segnare) salvate in automatico
@@ -22,6 +24,27 @@ Nel repo ci sono solo:
 
 Quindi puoi rendere il repo pubblico senza esporre i tuoi dati personali.
 
+## Font e offline
+
+VT323 e Press Start 2P sono inclusi in `fonts/` (SIL Open Font License, testi in
+`fonts/OFL-*.txt`). Non ci sono richieste a Google Fonts e il service worker li
+precacha, quindi l'app resta leggibile anche offline.
+
+## Aggiornamenti PWA
+
+`sw.js` usa `CACHE = 'pixel-chores-v3'`.
+
+- La navigazione è **network-first**: `index.html` viene aggiornato appena il
+  dispositivo è online.
+- Gli asset sono **cache-first** e si aggiornano cambiando la versione della cache.
+- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v4`, `v5`, ...)
+  e deploya. L'app mostra il banner **Nuova versione disponibile** con il
+  pulsante **Aggiorna**.
+
+La v3 attiva subito il nuovo service worker per sbloccare le installazioni ferme
+sulla cache v2. Per la prossima release rimuovi `self.skipWaiting()` da
+`install`: l'attivazione passerà dal pulsante in pagina.
+
 ## Personalizzare le chore di default
 
 Modifica `js/defaults.js`:
@@ -34,28 +57,29 @@ Modifica `js/defaults.js`:
 
 ## Sviluppo locale
 
-Basta servire la cartella con un server statico (serve per il service worker):
+Serve un server statico (per il service worker):
 
 ```bash
-npx serve .
+npm start
 # oppure
 python3 -m http.server 8000
 ```
 
-Poi apri `http://localhost:8000`.
+Poi apri `http://localhost:8000`. Non c'è build step.
 
-## Deploy gratuito
+## Deploy
 
-### GitHub Pages
+La versione attuale è sul VPS, in `/var/www/pixel-chores`, servita da
+`https://pixel-chores.saturnhati.com`.
 
-1. Crea un repo su GitHub e fai push di questa cartella.
-2. Settings → Pages → Source: branch `main`, cartella root.
-3. Apri l'URL e dal telefono fai "Aggiungi a Home Screen".
+Sono possibili anche GitHub Pages o Netlify:
 
-### Netlify
+- **GitHub Pages**: Settings → Pages → branch `main`, cartella root.
+- **Netlify**: `netlify deploy --prod` dalla cartella del progetto.
 
-1. `npm i -g netlify-cli` (una volta)
-2. Nella cartella: `netlify deploy --prod`
-3. Stesso discorso: apri il link dal telefono e aggiungi alla Home Screen.
+Serve HTTPS per installare la PWA. Dopo ogni deploy incrementa `CACHE` in
+`sw.js`.
 
-> Nota: serve HTTPS per installare la PWA. GitHub Pages e Netlify lo forniscono gratis.
+## Licenza
+
+MIT, vedi `LICENSE`.

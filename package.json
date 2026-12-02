@@ -1,0 +1,23 @@
+{
+  "name": "pixel-chores",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA pixel art per gestire le faccende di casa, con dati solo in locale.",
+  "scripts": {
+    "start": "npx --yes serve .",
+    "dev": "npx --yes serve ."
+  },
+  "keywords": [
+    "pwa",
+    "pixel-art",
+    "chores",
+    "offline"
+  ],
+  "author": "saturnhati",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saturnhati/pixel-chores.git"
+  },
+  "homepage": "https://pixel-chores.saturnhati.com"
+}

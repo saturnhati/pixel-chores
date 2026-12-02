@@ -1,4 +1,22 @@
 /* ============ Pixel Chores — stile Game Boy ============ */
+
+/* ---------- Font locali (SIL OFL) ---------- */
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/vt323-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/pressstart2p-latin.woff2') format('woff2');
+}
+
 :root {
   --paper: #f8f4e6;
   --paper-2: #eef0d4;
@@ -380,6 +398,44 @@ body {
   box-shadow: 2px 2px 0 rgba(0,0,0,.25);
 }
 .undo-toast.visible { display: block; }
+
+/* ---------- Update banner ---------- */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px;
+  font-size: 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(0,0,0,.25);
+  text-align: center;
+}
+.update-banner button {
+  font-family: inherit;
+  font-size: 17px;
+  padding: 2px 8px;
+  border: 2px solid var(--paper);
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+}
+.update-banner .update-dismiss {
+  padding: 0 2px;
+  font-size: 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
 
 /* ---------- Confetti ---------- */
 .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
