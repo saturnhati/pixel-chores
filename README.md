@@ -52,7 +52,7 @@ stays readable offline.
 
 ## PWA updates
 
-`sw.js` uses `CACHE = 'pixel-chores-v8'`.
+`sw.js` uses `CACHE = 'pixel-chores-v9'`.
 
 - Navigation is **network-first**: `index.html` is refreshed as soon as the
   device is online.
@@ -103,8 +103,10 @@ The PWA icons and the favicon are generated from the neon cat SVG in
 npm run icons
 ```
 
-The script writes `icons/icon-192.png`, `icon-512.png`, `maskable-512.png`,
-`apple-touch-icon.png` and `favicon-32.png`.
+The filenames include `-neon`, so browsers and iOS treat a redesign as a new
+asset instead of reusing the cached icon. The script writes
+`icons/icon-192-neon.png`, `icon-512-neon.png`, `maskable-512-neon.png`,
+`apple-touch-icon-neon.png` and `favicon-32-neon.png`.
 
 ## Local development
 

@@ -1,5 +1,5 @@
 /* Pixel Chores — service worker (cache offline) */
-const CACHE = 'pixel-chores-v8';
+const CACHE = 'pixel-chores-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -10,11 +10,11 @@ const ASSETS = [
   './manifest.webmanifest',
   './fonts/silkscreen-latin.woff2',
   './fonts/pressstart2p-latin.woff2',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon-32.png',
+  './icons/icon-192-neon.png',
+  './icons/icon-512-neon.png',
+  './icons/maskable-512-neon.png',
+  './icons/apple-touch-icon-neon.png',
+  './icons/favicon-32-neon.png',
   './icons/tabs/home.svg',
   './icons/tabs/day.svg',
   './icons/tabs/calendar.svg',

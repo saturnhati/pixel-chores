@@ -49,11 +49,11 @@ function html(size, scale, stroke, glow) {
 }
 
 const TARGETS = [
-  { file: 'icon-192.png', size: 192, scale: .68, stroke: 3.2 },
-  { file: 'icon-512.png', size: 512, scale: .68, stroke: 3.2 },
-  { file: 'maskable-512.png', size: 512, scale: .56, stroke: 3.4 },
-  { file: 'apple-touch-icon.png', size: 180, scale: .70, stroke: 3.2 },
-  { file: 'favicon-32.png', size: 32, scale: .90, stroke: 4.4, glow: 0 }
+  { file: 'icon-192-neon.png', size: 192, scale: .68, stroke: 3.2 },
+  { file: 'icon-512-neon.png', size: 512, scale: .68, stroke: 3.2 },
+  { file: 'maskable-512-neon.png', size: 512, scale: .56, stroke: 3.4 },
+  { file: 'apple-touch-icon-neon.png', size: 180, scale: .70, stroke: 3.2 },
+  { file: 'favicon-32-neon.png', size: 32, scale: .90, stroke: 4.4, glow: 0 }
 ];
 
 (async () => {
