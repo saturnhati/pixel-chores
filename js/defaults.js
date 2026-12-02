@@ -19,51 +19,6 @@ window.PIXEL = {
     'L': '#c2c4bd'
   },
 
-  CATS: {
-    neutral: [
-      "....K..K....",
-      "...KK..KK...",
-      "..KKKKKKKK..",
-      ".KKKKKKKKKK.",
-      ".KKEEKKEEKK.",
-      ".KKEEKKEEKK.",
-      ".KKKKKKKKKK.",
-      ".KKKKPPKKKK.",
-      ".KKKKKKKKKK.",
-      "..KKKKKKKK..",
-      "...KKKKKK...",
-      "....KKKK...."
-    ],
-    happy: [
-      "....K..K....",
-      "...KK..KK...",
-      "..KKKKKKKK..",
-      ".KKKKKKKKKK.",
-      ".KKEEKKEEKK.",
-      ".KKEEKKEEKK.",
-      ".KPKKKKKKPK.",
-      ".KKKKPPKKKK.",
-      ".KKKWWWWKKK.",
-      "..KKKKKKKK..",
-      "...KKKKKK...",
-      "....KKKK...."
-    ],
-    sleepy: [
-      "....K..K....",
-      "...KK..KK...",
-      "..KKKKKKKK..",
-      ".KKKKKKKKKK.",
-      ".KKKKKKKKKK.",
-      ".KKEEKKEEKK.",
-      ".KKKKKKKKKK.",
-      ".KKKKPPKKKK.",
-      ".KKKKKKKKKK.",
-      "..KKKKKKKK..",
-      "...KKKKKK...",
-      "....KKKK...."
-    ]
-  },
-
   ICONS: {
     star: [
       "....Y....",
@@ -161,14 +116,15 @@ window.PIXEL = {
       "KKKKK"
     ],
     trophy: [
+      "...YYY...",
       "..YYYYY..",
-      "..YYYYY..",
-      "..YYYYY..",
-      "...KKK...",
-      "...KKK...",
-      "...KKK...",
-      ".KKKKKKK.",
-      "KKKKKKKKK"
+      "...YYY...",
+      "....K....",
+      "....K....",
+      "..KKKKK..",
+      ".KK...KK.",
+      ".KK...KK.",
+      ".LLLLLLL."
     ]
   },
 

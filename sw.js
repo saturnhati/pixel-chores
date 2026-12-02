@@ -1,5 +1,5 @@
 /* Pixel Chores — service worker (cache offline) */
-const CACHE = 'pixel-chores-v4';
+const CACHE = 'pixel-chores-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const ASSETS = [
   './js/defaults.js',
   './js/app.js',
   './manifest.webmanifest',
-  './fonts/pixelify-sans-latin.woff2',
+  './fonts/silkscreen-latin.woff2',
   './fonts/pressstart2p-latin.woff2',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -16,8 +16,7 @@ const ASSETS = [
   './icons/tabs/home.svg',
   './icons/tabs/day.svg',
   './icons/tabs/calendar.svg',
-  './icons/tabs/extra.svg',
-  './icons/settings.svg'
+  './icons/tabs/extra.svg'
 ];
 
 self.addEventListener('install', (e) => {

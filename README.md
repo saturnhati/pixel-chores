@@ -26,19 +26,19 @@ Quindi puoi rendere il repo pubblico senza esporre i tuoi dati personali.
 
 ## Font e offline
 
-Pixelify Sans (testo e UI) e Press Start 2P (titoli) sono inclusi in `fonts/`
+Silkscreen (testo e UI) e Press Start 2P (titoli) sono inclusi in `fonts/`
 (SIL Open Font License, testi in `fonts/OFL-*.txt`). Non ci sono richieste a
 Google Fonts e il service worker li precacha, quindi l'app resta leggibile anche
 offline.
 
 ## Aggiornamenti PWA
 
-`sw.js` usa `CACHE = 'pixel-chores-v4'`.
+`sw.js` usa `CACHE = 'pixel-chores-v5'`.
 
 - La navigazione è **network-first**: `index.html` viene aggiornato appena il
   dispositivo è online.
 - Gli asset sono **cache-first** e si aggiornano cambiando la versione della cache.
-- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v5`, `v6`, ...)
+- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v6`, `v7`, ...)
   e deploya. L'app mostra il banner **Nuova versione disponibile** con il
   pulsante **Aggiorna**; il nuovo worker resta in attesa finché l'utente non
   conferma.
@@ -56,7 +56,7 @@ Modifica `js/defaults.js`:
   - `kind: 'tally'` → contatore (usa `max: N`)
   - `section`: una tra `daily`, `weekly`, `monthly`, `whenever`, `bins`
 - `SECTIONS`: titoli/colori/periodo delle sezioni
-- `CATS` / `ICONS`: sprite pixel (mappe di caratteri, palette in `PALETTE`)
+- `ICONS`: sprite pixel per stelle, sezioni e record (mappe di caratteri, palette in `PALETTE`); il gatto è un SVG neon in `js/app.js`
 
 ## Sviluppo locale
 
@@ -69,6 +69,13 @@ python3 -m http.server 8000
 ```
 
 Poi apri `http://localhost:8000`. Non c'è build step.
+
+
+## Font lab
+
+`font-lab/` è una pagina locale di confronto font, esclusa dal deploy e dal
+service worker. Si apre con `http://localhost:8100/font-lab/` quando la preview
+gira. Non fa parte della PWA.
 
 ## Deploy
 

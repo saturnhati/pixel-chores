@@ -33,10 +33,12 @@
 
   /* ---------- theme ---------- */
   function getTheme() { return localStorage.getItem(THEME_KEY) || 'dark'; }
+  const THEME_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
+  const THEME_MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5 8.5 8.5 0 1 0 20.5 14.3Z"/></svg>';
   function renderThemeIcon() {
     const el = document.getElementById('theme-icon');
     if (!el) return;
-    renderPixel(el, getTheme() === 'dark' ? P.ICONS.sun : P.ICONS.moon, 3);
+    el.innerHTML = getTheme() === 'dark' ? THEME_SUN : THEME_MOON;
   }
   function applyTheme(t) {
     document.body.classList.toggle('dark', t === 'dark');
@@ -166,6 +168,39 @@
     while (isDayDone(dateKey(d))) { s++; d.setDate(d.getDate() - 1); }
     return s;
   }
+  const CAT_ART = {
+    neutral: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 24 12 10 26 18h12l14-8-2 14v14c0 10-8 16-18 16s-18-6-18-16Z"/>
+      <path d="M8 34h10M8 40h10M8 46l10-2"/>
+      <path d="M56 34H46M56 40H46M56 46l-10-2"/>
+      <circle cx="24" cy="32" r="2" fill="currentColor" stroke="none"/>
+      <circle cx="40" cy="32" r="2" fill="currentColor" stroke="none"/>
+      <path d="M32 37l-2 2h4Z" fill="currentColor" stroke="none"/>
+      <path d="M32 39v2M28 42q4 3 8 0"/>
+      <circle class="cat-blush" cx="18" cy="39" r="2.4"/>
+      <circle class="cat-blush" cx="46" cy="39" r="2.4"/>
+    </svg>`,
+    happy: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 24 12 10 26 18h12l14-8-2 14v14c0 10-8 16-18 16s-18-6-18-16Z"/>
+      <path d="M8 34h10M8 40h10M8 46l10-2"/>
+      <path d="M56 34H46M56 40H46M56 46l-10-2"/>
+      <path d="M20 33q4-5 8 0M36 33q4-5 8 0"/>
+      <path d="M32 37l-2 2h4Z" fill="currentColor" stroke="none"/>
+      <path d="M26 41q6 5 12 0"/>
+      <circle class="cat-blush" cx="18" cy="39" r="2.4"/>
+      <circle class="cat-blush" cx="46" cy="39" r="2.4"/>
+    </svg>`,
+    sleepy: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 24 12 10 26 18h12l14-8-2 14v14c0 10-8 16-18 16s-18-6-18-16Z"/>
+      <path d="M8 34h10M8 40h10M8 46l10-2"/>
+      <path d="M56 34H46M56 40H46M56 46l-10-2"/>
+      <path d="M20 32h8M36 32h8"/>
+      <path d="M32 37l-2 2h4Z" fill="currentColor" stroke="none"/>
+      <path d="M29 41q3 2 6 0"/>
+      <circle class="cat-blush" cx="18" cy="39" r="2.4"/>
+      <circle class="cat-blush" cx="46" cy="39" r="2.4"/>
+    </svg>`
+  };
   function renderMotivation() {
     const dailies = state.chores.filter(c => c.section === 'daily' && c.kind === 'daily');
     const doneCount = dailies.filter(isDailyChoreDone).length;
@@ -176,7 +211,7 @@
     const cur = computeStreak();
     if (cur > state.bestStreak) { state.bestStreak = cur; save(); }
 
-    renderPixel(document.getElementById('cat'), P.CATS[mood], 8);
+    document.getElementById('cat').innerHTML = CAT_ART[mood];
     document.getElementById('speech').textContent = SPEECH[mood];
     document.getElementById('streak-num').textContent = cur;
     document.getElementById('record-num').textContent = 'RECORD ' + state.bestStreak;
@@ -320,7 +355,7 @@
     const hero = document.createElement('div');
     hero.className = 'hero';
     const cat = document.createElement('div');
-    cat.className = 'pixel'; cat.id = 'cat';
+    cat.className = 'cat'; cat.id = 'cat';
     const speech = document.createElement('div');
     speech.className = 'speech'; speech.id = 'speech';
     const streak = document.createElement('div');
@@ -336,7 +371,7 @@
     record.className = 'record';
     const trophy = document.createElement('span');
     trophy.className = 'pixel';
-    renderPixel(trophy, P.ICONS.trophy, 3);
+    renderPixel(trophy, P.ICONS.trophy, 4);
     const recNum = document.createElement('span');
     recNum.id = 'record-num';
     record.appendChild(trophy); record.appendChild(recNum);
@@ -370,7 +405,7 @@
         save(); renderAll();
       }
     });
-    c.appendChild(btn);
+    c.insertBefore(btn, list);
 
     const fabWrap = document.createElement('div');
     fabWrap.className = 'fab-wrap';
@@ -445,17 +480,14 @@
     const h = hex.replace('#', '');
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
   }
-  function mixWithWhite(hex, w) {
-    return hexToRgb(hex).map(v => Math.round(v + (255 - v) * w));
-  }
-  function mixWithBlack(hex, w) {
-    return hexToRgb(hex).map(v => Math.round(v * (1 - w)));
-  }
   function applyBackground() {
     const tb = TABS.find(t => t.id === activeView);
     if (!tb) return;
-    const rgb = getTheme() === 'dark' ? mixWithBlack(tb.color, 0.92) : mixWithWhite(tb.color, 0.9);
-    document.body.style.background = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+    const rgb = hexToRgb(tb.color);
+    const tint = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',';
+    const base = getTheme() === 'dark' ? '#050908' : '#f4f7ef';
+    const alpha = getTheme() === 'dark' ? '.24' : '.12';
+    document.body.style.background = 'radial-gradient(circle at 50% 0%, ' + tint + alpha + ') 0%, ' + tint + '0) 55%), ' + base;
   }
   function switchTab(id) {
     activeView = id;
@@ -463,6 +495,8 @@
       const active = t.dataset.view === id;
       t.classList.toggle('active', active);
       const c = t.dataset.color;
+      const label = t.querySelector('.label');
+      if (label) label.style.color = active ? c : '';
       t.style.background = active ? (c + '18') : '';
     });
     applyBackground();
