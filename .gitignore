@@ -2,3 +2,5 @@
 node_modules/
 *.log
 font-lab/
+test-results/
+playwright-report/

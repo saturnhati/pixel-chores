@@ -52,7 +52,7 @@ stays readable offline.
 
 ## PWA updates
 
-`sw.js` uses `CACHE = 'pixel-chores-v7'`.
+`sw.js` uses `CACHE = 'pixel-chores-v8'`.
 
 - Navigation is **network-first**: `index.html` is refreshed as soon as the
   device is online.
@@ -80,6 +80,31 @@ Edit `js/defaults.js`:
   in `PALETTE`); the cat is a neon SVG in `js/app.js`
 
 UI strings live in `js/i18n.js`.
+
+## Tests and lint
+
+```bash
+npx playwright install chromium   # once
+npm test                          # 7 smoke tests
+npm run lint
+```
+
+Playwright starts a local static server on port 4173. The smoke tests cover
+language detection and persistence, chore persistence across reloads, JSON
+export/import (including legacy backups), and offline reload through the service
+worker.
+
+## Icons
+
+The PWA icons and the favicon are generated from the neon cat SVG in
+`js/app.js`:
+
+```bash
+npm run icons
+```
+
+The script writes `icons/icon-192.png`, `icon-512.png`, `maskable-512.png`,
+`apple-touch-icon.png` and `favicon-32.png`.
 
 ## Local development
 

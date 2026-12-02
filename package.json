@@ -5,7 +5,10 @@
   "description": "Pixel-art PWA for household chores, with local-only data and an Italian/English UI.",
   "scripts": {
     "start": "npx --yes serve .",
-    "dev": "npx --yes serve ."
+    "dev": "npx --yes serve .",
+    "icons": "node scripts/make-icons.cjs",
+    "test": "playwright test",
+    "lint": "eslint ."
   },
   "keywords": [
     "pwa",
@@ -19,5 +22,10 @@
     "type": "git",
     "url": "git+https://github.com/saturnhati/pixel-chores.git"
   },
-  "homepage": "https://pixel-chores.saturnhati.com"
+  "homepage": "https://pixel-chores.saturnhati.com",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
+  }
 }
