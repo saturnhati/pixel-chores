@@ -1,5 +1,5 @@
 /* Pixel Chores — service worker (cache offline) */
-const CACHE = 'pixel-chores-v7';
+const CACHE = 'pixel-chores-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './icons/icon-512.png',
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
+  './icons/favicon-32.png',
   './icons/tabs/home.svg',
   './icons/tabs/day.svg',
   './icons/tabs/calendar.svg',
