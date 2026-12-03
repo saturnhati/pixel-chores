@@ -52,3 +52,15 @@
   color: var(--muted);
   font-weight: 600;
 }
+
+[data-credits] hr {
+  margin: 32px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+[data-credits] code {
+  padding: 1px 4px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
