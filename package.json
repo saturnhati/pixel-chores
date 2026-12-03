@@ -1,6 +1,6 @@
 {
   "name": "pixel-chores",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Pixel-art PWA for household chores, with local-only data and an Italian/English UI.",
   "scripts": {

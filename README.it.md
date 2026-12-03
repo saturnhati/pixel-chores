@@ -55,12 +55,12 @@ offline.
 
 ## Aggiornamenti PWA
 
-`sw.js` usa `CACHE = 'pixel-chores-v18'`.
+`sw.js` usa `CACHE = 'pixel-chores-v19'`.
 
 - La navigazione è **network-first**: `index.html` viene aggiornato appena il
   dispositivo è online.
 - Gli asset sono **cache-first** e si aggiornano cambiando la versione della cache.
-- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v17`, `v18`, ...)
+- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v18`, `v19`, ...)
   e deploya. L'app mostra il banner **Nuova versione disponibile** con il
   pulsante **Aggiorna**; il nuovo worker resta in attesa finché l'utente non
   conferma.

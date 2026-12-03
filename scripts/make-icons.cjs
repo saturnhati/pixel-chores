@@ -14,7 +14,7 @@ function readCat() {
   return match[1].trim();
 }
 
-const CAT = readCat();
+const CAT = readCat().replace(/viewBox="0 0 400 400"/, 'viewBox="40 70 320 250"');
 
 function html(size, scale, stroke, glow) {
   const catSize = Math.round(size * scale);
@@ -41,7 +41,6 @@ function html(size, scale, stroke, glow) {
     filter: drop-shadow(0 0 ${glow}px rgba(177, 255, 8, .55));
   }
   .cat svg { display: block; width: 100%; height: 100%; stroke-width: ${stroke}; }
-  .cat-blush { fill: #ff5d6e; stroke: none; opacity: .75; }
 </style>
 </head>
 <body><div class="cat">${CAT}</div></body>
@@ -49,11 +48,11 @@ function html(size, scale, stroke, glow) {
 }
 
 const TARGETS = [
-  { file: 'icon-192-neon.png', size: 192, scale: .68, stroke: 3.2 },
-  { file: 'icon-512-neon.png', size: 512, scale: .68, stroke: 3.2 },
-  { file: 'maskable-512-neon.png', size: 512, scale: .56, stroke: 3.4 },
-  { file: 'apple-touch-icon-neon.png', size: 180, scale: .70, stroke: 3.2 },
-  { file: 'favicon-32-neon.png', size: 32, scale: .90, stroke: 4.4, glow: 0 }
+  { file: 'icon-192-neon.png', size: 192, scale: .68, stroke: 16 },
+  { file: 'icon-512-neon.png', size: 512, scale: .68, stroke: 16 },
+  { file: 'maskable-512-neon.png', size: 512, scale: .56, stroke: 17 },
+  { file: 'apple-touch-icon-neon.png', size: 180, scale: .70, stroke: 16 },
+  { file: 'favicon-32-neon.png', size: 32, scale: .90, stroke: 22, glow: 0 }
 ];
 
 (async () => {
