@@ -45,6 +45,8 @@ The repository only contains:
 
 So the repository can be public without exposing your personal data.
 
+The full note is on [privacy.html](privacy.html), linked from the app settings.
+
 ## Fonts and offline
 
 Silkscreen (UI and body text) and Press Start 2P (headings) are bundled in
