@@ -1,5 +1,5 @@
 /* Pixel Chores — service worker (cache offline) */
-const CACHE = 'pixel-chores-v20';
+const CACHE = 'pixel-chores-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -59,9 +59,9 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(e.request).then((res) => {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put('./index.html', copy));
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
         return res;
-      }).catch(() => caches.match('./index.html'))
+      }).catch(async () => (await caches.match(e.request)) || caches.match('./index.html'))
     );
     return;
   }
