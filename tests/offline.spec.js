@@ -16,6 +16,7 @@ test('serves the app offline after the service worker installs', async ({ page, 
   }, name);
   expect(cached).toBe(true);
 
+  await page.locator('#btn-settings').click();
   await page.locator('[data-lang="en"]').click();
   await expect(page.locator('.mini-title')).toHaveText('TO DO TODAY');
 

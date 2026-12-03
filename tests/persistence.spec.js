@@ -16,6 +16,7 @@ test('keeps checks and custom chores across reloads and language switches', asyn
   await page.press('.quick-add input', 'Enter');
   await expect(page.locator('#next-list .chore .name', { hasText: 'My custom chore' })).toHaveCount(1);
 
+  await page.locator('#btn-settings').click();
   await page.locator('[data-lang="it"]').click();
   await page.locator('[data-lang="en"]').click();
 

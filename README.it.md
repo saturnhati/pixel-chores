@@ -10,16 +10,18 @@ Live: https://pixel-chores.saturnhati.com
 
 - Spunte interattive (tocca per segnare), salvate in automatico
 - Chore giornaliere, settimanali, mensili e "quando serve"
+- I contatori si azzerano toccando la prima casella piena (niente pulsante extra)
+- Aggiungi un task solo per oggi dalla home; il giorno dopo sparisce
 - Streak dei giorni completati + gattino che reagisce
 - Installabile come app (Aggiungi a Home Screen), funziona offline
 - Chore personalizzabili dall'interfaccia (aggiungi/rinomina/riordina/elimina)
-- Interfaccia italiana e inglese, con switch nella barra in alto
+- Interfaccia italiana e inglese, con switch nelle impostazioni
 
 ## Lingua
 
 Al primo avvio l'app segue la lingua del browser: italiano per `it-*`, inglese
 per tutte le altre. La scelta viene salvata nel browser e si può cambiare in
-qualsiasi momento con lo switch **IT / EN** nella barra in alto.
+qualsiasi momento con lo switch **IT / EN** nelle impostazioni.
 
 Anche i nomi delle chore di default e i titoli delle sezioni sono tradotti. Le
 chore che crei o rinomini mantengono esattamente il testo scritto, in entrambe
@@ -53,12 +55,12 @@ offline.
 
 ## Aggiornamenti PWA
 
-`sw.js` usa `CACHE = 'pixel-chores-v9'`.
+`sw.js` usa `CACHE = 'pixel-chores-v18'`.
 
 - La navigazione è **network-first**: `index.html` viene aggiornato appena il
   dispositivo è online.
 - Gli asset sono **cache-first** e si aggiornano cambiando la versione della cache.
-- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v8`, `v9`, ...)
+- Quando pubblichi modifiche a HTML/CSS/JS, incrementa `CACHE` (`v17`, `v18`, ...)
   e deploya. L'app mostra il banner **Nuova versione disponibile** con il
   pulsante **Aggiorna**; il nuovo worker resta in attesa finché l'utente non
   conferma.
@@ -77,9 +79,15 @@ Modifica `js/defaults.js`:
   - `kind: 'tally'` → contatore (usa `max: N`)
   - `section`: una tra `daily`, `weekly`, `monthly`, `whenever`, `bins`
   - `name` (italiano) e `nameEn` (inglese) sono entrambi obbligatori
-- `SECTIONS`: titoli (`title` / `titleEn`), colori e periodo delle sezioni
-- `ICONS`: sprite pixel per stelle, sezioni e record (mappe di caratteri, palette
-  in `PALETTE`); il gatto è un SVG neon in `js/app.js`
+- Una chore con `date` (`YYYY-MM-DD`) è one-off: compare solo quel giorno e
+  viene rimossa dopo
+- `SECTIONS`: titoli (`title` / `titleEn`), colori, periodo e nome dell'icona
+  del titolo
+- `SECTION_ICONS`: path SVG inline per le icone dei titoli di sezione; ereditano
+  il colore della sezione tramite `currentColor`
+- `HOME_ICONS`: path SVG inline per le icone stella e record della home
+- `ICONS`: sprite pixel di fallback per le icone delle tab (mappe di caratteri,
+  palette in `PALETTE`); il gatto è un SVG neon in `js/app.js`
 
 Le stringhe dell'interfaccia stanno in `js/i18n.js`.
 
@@ -87,14 +95,15 @@ Le stringhe dell'interfaccia stanno in `js/i18n.js`.
 
 ```bash
 npx playwright install chromium   # una volta
-npm test                          # 7 smoke test
+npm test                          # 22 smoke test
 npm run lint
 ```
 
 Playwright avvia un server statico locale sulla porta 4173. Gli smoke test
 coprono il rilevamento e la persistenza della lingua, la persistenza delle
-spunte tra reload, export/import JSON (anche da backup vecchi) e il reload
-offline tramite service worker.
+spunte tra reload, export/import JSON (anche da backup vecchi), il reload
+offline tramite service worker, i task solo per oggi e le icone neon (sezioni,
+home, topbar e tab) in entrambi i temi.
 
 ## Icone
 
@@ -139,6 +148,14 @@ Sono possibili anche GitHub Pages o Netlify:
 
 Serve HTTPS per installare la PWA. Dopo ogni deploy incrementa `CACHE` in
 `sw.js`.
+
+## Crediti
+
+Le attribuzioni e le licenze delle icone di terze parti sono in
+[CREDITS.md](CREDITS.md) e nella pagina in-app **Impostazioni → Crediti**
+(`credits.html`). Le icone provengono da
+[SVG Repo](https://www.svgrepo.com/); le licenze CC BY, MIT e CC0 sono indicate
+per ogni icona.
 
 ## Licenza
 

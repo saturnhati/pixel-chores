@@ -1,27 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" id="Interface-Essential-Home-2--Streamline-Pixel" height="32" width="32">
-  <desc>
-    Interface Essential Home 2 Streamline Icon: https://streamlinehq.com
-  </desc>
-  <title>interface-essential-home-2</title>
-  <g>
-    <path d="m0.765 16.76 3.04 0 0 -1.52 1.53 0 0 -1.53 1.52 0 0 -1.52 1.53 0 0 -1.52 1.52 0 0 -1.53 1.52 0 0 -1.52 1.53 0 0 -1.53 1.52 0 0 -1.52 3.05 0 0 1.52 1.52 0 0 1.53 1.53 0 0 1.52 1.52 0 0 1.53 1.52 0 0 1.52 1.53 0 0 1.52 1.52 0 0 1.53 1.52 0 0 1.52 3.05 0 0 -3.05 -1.52 0 0 -1.52 -1.53 0 0 -1.52 -1.52 0 0 -1.53 -1.52 0 0 -1.52 -1.53 0 0 -1.53 -1.52 0 0 -1.52 -1.52 0 0 -1.52 -1.53 0 0 -1.53 -1.52 0 0 -1.52 -3.05 0 0 1.52 -1.52 0 0 1.53 -1.53 0 0 1.52 -1.52 0 0 1.52 -1.52 0 0 1.53 -1.53 0 0 1.52 -1.52 0 0 1.53 -1.53 0 0 1.52 -1.52 0 0 1.52 -1.52 0 0 3.05z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="m26.665 30.48 -6.09 0 0 -7.62 -1.53 0 0 9.14 9.14 0 0 -13.72 -1.52 0 0 12.2z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M25.145 16.76h1.52v1.52h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M23.615 15.24h1.53v1.52h-1.53Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M22.095 13.71h1.52v1.53h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M20.575 12.19h1.52v1.52h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M19.045 10.67h1.53v1.52h-1.53Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M17.525 21.33h1.52v1.53h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M17.525 9.14h1.52v1.53h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M14.475 19.81h3.05v1.52h-3.05Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M14.475 7.62h3.05v1.52h-3.05Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M12.955 21.33h1.52v1.53h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M12.955 9.14h1.52v1.53h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="m12.955 22.86 -1.53 0 0 7.62 -6.09 0 0 -12.2 -1.53 0 0 13.72 9.15 0 0 -9.14z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M11.425 10.67h1.53v1.52h-1.53Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M9.905 12.19h1.52v1.52h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M8.385 13.71h1.52v1.53h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M6.855 15.24h1.53v1.52h-1.53Z" fill="#8bac0f" stroke-width="1"></path>
-    <path d="M5.335 16.76h1.52v1.52h-1.52Z" fill="#8bac0f" stroke-width="1"></path>
-  </g>
-</svg>
+<?xml version="1.0" encoding="utf-8"?><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
+<svg xmlns="http://www.w3.org/2000/svg" class="icon" style="width: 1em;height: 1em;vertical-align: middle;fill: #6f8c12;overflow: hidden;" version="1.1" viewBox="0 0 1024 1024"><path d="M946.5 505L560.1 118.8l-25.9-25.9a31.5 31.5 0 0 0-44.4 0L77.5 505a63.9 63.9 0 0 0-18.8 46c0.4 35.2 29.7 63.3 64.9 63.3h42.5V940h691.8V614.3h43.4c17.1 0 33.2-6.7 45.3-18.8a63.6 63.6 0 0 0 18.7-45.3c0-17-6.7-33.1-18.8-45.2zM568 868H456V664h112v204z m217.9-325.7V868H632V640c0-22.1-17.9-40-40-40H432c-22.1 0-40 17.9-40 40v228H238.1V542.3h-96l370-369.7 23.1 23.1L882 542.3h-96.1z" /></svg>

@@ -11,6 +11,7 @@ test.describe('Italian browser', () => {
     await expect(page.locator('#next-list .chore .name').first()).toHaveText('Rifare il letto');
     await expect(page.locator('.tab .label').nth(1)).toHaveText('OGGI');
 
+    await page.locator('#btn-settings').click();
     await page.locator('[data-lang="en"]').click();
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -21,8 +22,19 @@ test.describe('Italian browser', () => {
     await expect(page.locator('[data-lang="it"]')).toHaveAttribute('aria-pressed', 'false');
   });
 
+  test('the language switch lives in the settings', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.locator('.topbar [data-lang]')).toHaveCount(0);
+
+    await page.locator('#btn-settings').click();
+    await expect(page.locator('.modal [data-lang="en"]')).toBeVisible();
+    await expect(page.locator('.modal [data-lang="it"]')).toBeVisible();
+  });
+
   test('remembers the chosen language after a reload', async ({ page }) => {
     await page.goto('/');
+    await page.locator('#btn-settings').click();
     await page.locator('[data-lang="en"]').click();
     await expect(page.locator('.mini-title')).toHaveText('TO DO TODAY');
 

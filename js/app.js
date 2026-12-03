@@ -42,12 +42,11 @@
 
   /* ---------- theme ---------- */
   function getTheme() { return localStorage.getItem(THEME_KEY) || 'dark'; }
-  const THEME_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
-  const THEME_MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5 8.5 8.5 0 1 0 20.5 14.3Z"/></svg>';
+  const THEME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-header-icon="theme"><path d="M12,22 C17.5228475,22 22,17.5228475 22,12 C22,6.4771525 17.5228475,2 12,2 C6.4771525,2 2,6.4771525 2,12 C2,17.5228475 6.4771525,22 12,22 Z M12,20 L12,4 C16.418278,4 20,7.581722 20,12 C20,16.418278 16.418278,20 12,20 Z" fill="currentColor" fill-rule="nonzero"/></svg>';
   function renderThemeIcon() {
     const el = document.getElementById('theme-icon');
     if (!el) return;
-    el.innerHTML = getTheme() === 'dark' ? THEME_SUN : THEME_MOON;
+    el.innerHTML = THEME_ICON;
   }
   function applyTheme(t) {
     document.body.classList.toggle('dark', t === 'dark');
@@ -170,11 +169,29 @@
     return dailyArr(chore).every(v => v === 1);
   }
   function isDayDone(k) {
-    const dailies = state.chores.filter(c => c.section === 'daily' && c.kind === 'daily');
-    if (!dailies.length) return false;
+    const dailies = state.chores.filter(c => c.section === 'daily' && c.kind === 'daily' && !c.date);
+
+    if (!dailies.length) {
+      return false;
+    }
+
     const day = state.daily[k];
-    if (!day) return false;
+
+    if (!day) {
+      return false;
+    }
+
     return dailies.every(c => (day[c.id] || []).every(v => v === 1));
+  }
+  function pruneOneOffs() {
+    const today = todayKey();
+    const before = state.chores.length;
+
+    state.chores = state.chores.filter(c => !c.date || c.date >= today);
+
+    if (state.chores.length !== before) {
+      save();
+    }
   }
 
   /* ---------- undo ---------- */
@@ -230,6 +247,43 @@
         el.appendChild(d);
       }
     }
+  }
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function makeSectionIcon(name) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('data-icon', name);
+
+    if (P.SECTION_ICONS[name]) {
+      svg.innerHTML = P.SECTION_ICONS[name];
+    }
+
+    return svg;
+  }
+
+  function makeHeroIcon(name) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('data-hero-icon', name);
+
+    if (P.HOME_ICONS[name]) {
+      svg.innerHTML = P.HOME_ICONS[name];
+    }
+
+    return svg;
   }
 
   /* ---------- backup reminder ---------- */
@@ -293,36 +347,54 @@
     return s;
   }
   const CAT_ART = {
-    neutral: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M14 24 12 10 26 18h12l14-8-2 14v14c0 10-8 16-18 16s-18-6-18-16Z"/>
-      <path d="M8 34h10M8 40h10M8 46l10-2"/>
-      <path d="M56 34H46M56 40H46M56 46l-10-2"/>
-      <circle cx="24" cy="32" r="2" fill="currentColor" stroke="none"/>
-      <circle cx="40" cy="32" r="2" fill="currentColor" stroke="none"/>
-      <path d="M32 37l-2 2h4Z" fill="currentColor" stroke="none"/>
-      <path d="M32 39v2M28 42q4 3 8 0"/>
-      <circle class="cat-blush" cx="18" cy="39" r="2.4"/>
-      <circle class="cat-blush" cx="46" cy="39" r="2.4"/>
+    sleepy: `<svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-cat="sad">
+      <path d="M165.875 227.216C193.434 223.592 223.034 224.033 248.609 228.166"/>
+      <path d="M184.149 239.202C186.305 235.44 184.042 232.185 183.532 228.691"/>
+      <path d="M226.673 237.952C226.673 234.782 226.673 231.611 226.673 228.446"/>
+      <path d="M166.852 169.756C168.026 164.031 166.251 157.177 165.758 152.273"/>
+      <path d="M202.913 177.306C203.087 165.328 202.913 153.241 202.913 141.195"/>
+      <path d="M235.45 164.76C235.082 158.095 234.905 151.463 234.905 144.78"/>
+      <path d="M91.4068 153.586C42.1211 109.655 104.557 108.056 130.447 148.498"/>
+      <path d="M274.791 139.562C293.247 85.053 338.23 108.027 301.693 156.399"/>
+      <path d="M206.479 263.551C226.611 257.262 218.083 280.526 204.304 262.485"/>
+      <path d="M210.377 276.93C202.99 287.138 198.693 288.53 192.185 291"/>
+      <path d="M214.511 279.762C217.76 287.119 223.093 286.651 228.3 288.503"/>
+      <path d="M119.495 243.432C104.904 241.829 85.7296 241.203 73.1145 239.686"/>
+      <path d="M120.528 271.388C107.545 275.912 94.7465 280.922 81.668 285.124"/>
+      <path d="M324.384 228.526C311.275 231.643 298.895 237.582 286.778 243.511"/>
+      <path d="M328 269.807C316.039 268.883 303.812 268.297 286.778 269.407"/>
     </svg>`,
-    happy: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M14 24 12 10 26 18h12l14-8-2 14v14c0 10-8 16-18 16s-18-6-18-16Z"/>
-      <path d="M8 34h10M8 40h10M8 46l10-2"/>
-      <path d="M56 34H46M56 40H46M56 46l-10-2"/>
-      <path d="M20 33q4-5 8 0M36 33q4-5 8 0"/>
-      <path d="M32 37l-2 2h4Z" fill="currentColor" stroke="none"/>
-      <path d="M26 41q6 5 12 0"/>
-      <circle class="cat-blush" cx="18" cy="39" r="2.4"/>
-      <circle class="cat-blush" cx="46" cy="39" r="2.4"/>
+    neutral: `<svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-cat="neutral">
+      <path d="M104.613 165C62.4895 136.517 97.2059 92.081 125 137.46"/>
+      <path d="M259 133.798C279.706 100.527 328.781 104.891 298.253 150"/>
+      <path d="M161.153 159C160.362 154.1 162.845 149.364 164 145"/>
+      <path d="M194 165C194.409 156.616 194.948 148.211 196 140"/>
+      <path d="M228 159C228 154.661 228 150.329 228 146"/>
+      <path d="M153 223C160.473 220.915 168.386 220.023 176 219"/>
+      <path d="M225 219C232.895 217.426 240.281 217.931 248 219"/>
+      <path d="M188 256.005C221.5 238.742 217.338 264.602 191.479 260.565"/>
+      <path d="M201 267C199.054 288.306 181.973 290.175 167 283.734"/>
+      <path d="M200.041 267C198.864 295.299 223.581 291.006 237 277.407"/>
+      <path d="M111 243C96.3264 238.228 80.8117 237.965 66 236"/>
+      <path d="M116 267C99.8675 270.808 83.7433 273.752 68 279"/>
+      <path d="M293 233C304.501 229.96 315.688 225.62 327 222"/>
+      <path d="M297 261C308.857 259.497 322.138 260.027 333 260.429"/>
     </svg>`,
-    sleepy: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M14 24 12 10 26 18h12l14-8-2 14v14c0 10-8 16-18 16s-18-6-18-16Z"/>
-      <path d="M8 34h10M8 40h10M8 46l10-2"/>
-      <path d="M56 34H46M56 40H46M56 46l-10-2"/>
-      <path d="M20 32h8M36 32h8"/>
-      <path d="M32 37l-2 2h4Z" fill="currentColor" stroke="none"/>
-      <path d="M29 41q3 2 6 0"/>
-      <circle class="cat-blush" cx="18" cy="39" r="2.4"/>
-      <circle class="cat-blush" cx="46" cy="39" r="2.4"/>
+    happy: `<svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-cat="happy">
+      <path d="M104.841 145.759C84.3825 103.24 113.976 93.8934 138.062 126.769"/>
+      <path d="M278.45 125.67C310.018 85.9308 316.458 123.485 306.365 156.355"/>
+      <path d="M174.149 149.888C174.479 144.709 174.812 139.541 175.142 134.374"/>
+      <path d="M208.585 156.344C208.228 146.42 209.43 136.477 210.574 126.629"/>
+      <path d="M241.358 149.884C243.072 144.904 242.021 139.545 242.355 134.378"/>
+      <path d="M164.116 198.803C205.073 198.238 196.821 210.153 161.861 223.33"/>
+      <path d="M237.844 197.687C203.614 212.709 210.546 206.414 236.697 223.526"/>
+      <path d="M196.887 254.533C179.946 255.472 195.528 273.667 210.195 255.646"/>
+      <path d="M193.39 286.642C181.827 291.678 175.892 289.505 167.537 282.956"/>
+      <path d="M197.268 282.956C206.418 297.428 220.936 292.334 232.171 282.956"/>
+      <path d="M109.366 231.278C96.7847 231.121 76.1524 227.207 68 226.11"/>
+      <path d="M111.951 256.852C96.0698 257.608 82.1144 261.134 69.2927 267.182"/>
+      <path d="M333 214.223C316.165 216.03 302.204 220.205 289.049 228.707"/>
+      <path d="M331.965 262.448C318.367 258.875 304.68 258.572 290.599 258.572"/>
     </svg>`
   };
   function renderMotivation() {
@@ -339,7 +411,6 @@
     document.getElementById('speech').textContent = L('speech.' + mood);
     document.getElementById('streak-num').textContent = cur;
     document.getElementById('record-num').textContent = L('home.record', { n: state.bestStreak });
-    renderPixel(document.getElementById('streak-star'), P.ICONS.star, 3);
 
     const allDone = doneCount === dailies.length && dailies.length > 0;
     if (allDone && prevAllDone === false) confettiBurst();
@@ -399,17 +470,6 @@
         });
         boxes.appendChild(b);
       }
-      const clear = document.createElement('button');
-      clear.className = 'tally-clear';
-      clear.textContent = '✕';
-      clear.title = L('chore.clear');
-      clear.addEventListener('click', () => {
-        const k = periodKey(chore.section);
-        const prev = tallyCount(chore);
-        setTally(chore, 0); save(); renderAll();
-        pushUndo(() => { if (!state.tally[k]) state.tally[k] = {}; state.tally[k][chore.id] = prev; save(); renderAll(); });
-      });
-      boxes.appendChild(clear);
       row.appendChild(boxes);
       if (count >= max && max > 0) row.classList.add('done');
     }
@@ -419,7 +479,7 @@
 
   /* ---------- sezioni ---------- */
   function buildSection(sec) {
-    const chores = state.chores.filter(c => c.section === sec.id);
+    const chores = state.chores.filter(c => c.section === sec.id && (!c.date || c.date === todayKey()));
     if (!chores.length) return null;
 
     const el = document.createElement('div');
@@ -427,9 +487,7 @@
 
     const head = document.createElement('div');
     head.className = 'sec-head ' + sec.cls;
-    const icon = document.createElement('span');
-    icon.className = 'pixel';
-    renderPixel(icon, P.ICONS[sec.icon], 3);
+    const icon = makeSectionIcon(sec.icon);
     const t = document.createElement('span');
     t.className = 't';
     t.textContent = sectionTitle(sec);
@@ -469,7 +527,7 @@
   }
 
   function nextTasks() {
-    return state.chores.filter(c => c.section === 'daily' && !isDailyChoreDone(c));
+    return state.chores.filter(c => c.section === 'daily' && (!c.date || c.date === todayKey()) && !isDailyChoreDone(c));
   }
 
   function renderHome() {
@@ -484,8 +542,8 @@
     speech.className = 'speech'; speech.id = 'speech';
     const streak = document.createElement('div');
     streak.className = 'streak';
-    const star = document.createElement('span');
-    star.className = 'pixel'; star.id = 'streak-star';
+    const star = makeHeroIcon('star');
+    star.id = 'streak-star';
     const num = document.createElement('span');
     num.className = 'streak-num'; num.id = 'streak-num';
     const lab = document.createElement('span');
@@ -493,12 +551,10 @@
     streak.appendChild(star); streak.appendChild(num); streak.appendChild(lab);
     const record = document.createElement('div');
     record.className = 'record';
-    const trophy = document.createElement('span');
-    trophy.className = 'pixel';
-    renderPixel(trophy, P.ICONS.trophy, 4);
+    const recordIcon = makeHeroIcon('record');
     const recNum = document.createElement('span');
     recNum.id = 'record-num';
-    record.appendChild(trophy); record.appendChild(recNum);
+    record.appendChild(recordIcon); record.appendChild(recNum);
     hero.appendChild(cat); hero.appendChild(speech); hero.appendChild(streak); hero.appendChild(record);
 
     const info = backupInfo();
@@ -549,10 +605,14 @@
     btn.className = 'ghost';
     btn.textContent = L('home.resetToday');
     btn.addEventListener('click', () => {
-      if (confirm(L('home.resetConfirm'))) {
+      showConfirm(L('home.resetConfirm')).then(function (ok) {
+        if (!ok) {
+          return;
+        }
+
         delete state.daily[todayKey()];
         save(); renderAll();
-      }
+      });
     });
     c.insertBefore(btn, list);
 
@@ -570,7 +630,7 @@
       e.preventDefault();
       const name = qi.value.trim();
       if (!name) return;
-      state.chores.push({ id: 'c-' + Date.now(), section: 'daily', kind: 'daily', boxes: 1, name });
+      state.chores.push({ id: 'c-' + Date.now(), section: 'daily', kind: 'daily', boxes: 1, name, date: todayKey() });
       save(); renderAll();
     });
 
@@ -579,6 +639,7 @@
   }
 
   function renderAll() {
+    pruneOneOffs();
     renderHome();
     renderMotivation();
     renderView('today', ['daily']);
@@ -598,11 +659,13 @@
   function makeTabIcon(tb) {
     const img = document.createElement('img');
     img.className = 'tab-icon';
+    img.setAttribute('data-tab-icon', tb.id);
     img.src = tb.src;
     img.alt = L(tb.key);
     img.addEventListener('error', () => {
       const span = document.createElement('span');
       span.className = 'pixel';
+      span.setAttribute('data-tab-icon', tb.id);
       renderPixel(span, P.ICONS[tb.icon], 4);
       img.replaceWith(span);
     });
@@ -616,6 +679,7 @@
       b.className = 'tab' + (tb.id === activeView ? ' active' : '');
       b.dataset.view = tb.id;
       b.dataset.color = tb.color;
+      b.dataset.active = tb.id === activeView ? 'true' : 'false';
       b.style.setProperty('--tab-color', tb.color);
       b.appendChild(makeTabIcon(tb));
       const label = document.createElement('span');
@@ -644,6 +708,7 @@
     document.querySelectorAll('.tab').forEach(t => {
       const active = t.dataset.view === id;
       t.classList.toggle('active', active);
+      t.dataset.active = active ? 'true' : 'false';
       const c = t.dataset.color;
       const label = t.querySelector('.label');
       if (label) label.style.color = active ? c : '';
@@ -677,6 +742,71 @@
   function closeSettings() {
     document.getElementById('overlay').classList.add('hidden');
   }
+
+  let dialogResolve = null;
+  let dialogReturnFocus = null;
+
+  function closeDialog(result) {
+    const overlay = document.getElementById('dialog-overlay');
+
+    if (!overlay) {
+      return;
+    }
+
+    overlay.classList.add('hidden');
+
+    const resolve = dialogResolve;
+    dialogResolve = null;
+
+    if (resolve) {
+      resolve(result);
+    }
+
+    if (dialogReturnFocus && typeof dialogReturnFocus.focus === 'function') {
+      dialogReturnFocus.focus();
+    }
+
+    dialogReturnFocus = null;
+  }
+
+  function showDialog(options) {
+    return new Promise(function (resolve) {
+      const overlay = document.getElementById('dialog-overlay');
+      const title = document.getElementById('dialog-title');
+      const message = document.getElementById('dialog-message');
+      const cancel = document.getElementById('dialog-cancel');
+      const ok = document.getElementById('dialog-ok');
+
+      if (!overlay || !title || !message || !cancel || !ok) {
+        resolve(false);
+
+        return;
+      }
+
+      dialogReturnFocus = document.activeElement;
+      dialogResolve = resolve;
+
+      title.textContent = L(options.alert ? 'dialog.alertTitle' : 'dialog.confirmTitle');
+      message.textContent = options.message;
+      cancel.textContent = L('dialog.cancel');
+      cancel.hidden = !!options.alert;
+      ok.textContent = options.alert ? L('dialog.ok') : (options.confirmLabel || L('dialog.confirm'));
+      ok.classList.toggle('danger', !!options.danger);
+      overlay.classList.remove('hidden');
+      ok.focus();
+    });
+  }
+
+  function showConfirm(message, options) {
+    const config = Object.assign({ message: message }, options || {});
+
+    return showDialog(config);
+  }
+
+  function showAlert(message) {
+    return showDialog({ message: message, alert: true });
+  }
+
   function moveChoreAfter(chore, afterId) {
     const arr = state.chores;
     arr.splice(arr.indexOf(chore), 1);
@@ -891,6 +1021,47 @@
       if (e.target === document.getElementById('overlay')) closeSettings();
     });
 
+    document.getElementById('dialog-cancel').addEventListener('click', () => closeDialog(false));
+    document.getElementById('dialog-ok').addEventListener('click', () => closeDialog(true));
+    document.getElementById('dialog-overlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('dialog-overlay')) closeDialog(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!dialogResolve) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDialog(false);
+
+        return;
+      }
+
+      if (e.key !== 'Tab') {
+        return;
+      }
+
+      const overlay = document.getElementById('dialog-overlay');
+      const focusable = Array.from(overlay.querySelectorAll('button:not([hidden])'));
+
+      if (!focusable.length) {
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+
     document.querySelectorAll('[data-lang]').forEach(function (btn) {
       btn.addEventListener('click', function () { setLanguage(btn.dataset.lang); });
     });
@@ -936,15 +1107,22 @@
           migrateDefaultIds();
           localizeDefaultChores();
           save(); renderChoreList(); renderAll(); refreshDate();
-        } catch (err) { alert(L('import.invalid')); }
+        } catch (err) {
+          showAlert(L('import.invalid'));
+        }
       };
       reader.readAsText(f);
     });
 
     document.getElementById('btn-reset-all').addEventListener('click', () => {
-      if (!confirm(L('reset.confirm'))) return;
-      localStorage.removeItem(STORE_KEY);
-      seed(); renderChoreList(); renderAll(); refreshDate();
+      showConfirm(L('reset.confirm'), { danger: true }).then(function (ok) {
+        if (!ok) {
+          return;
+        }
+
+        localStorage.removeItem(STORE_KEY);
+        seed(); renderChoreList(); renderAll(); refreshDate();
+      });
     });
 
     if ('serviceWorker' in navigator) {
